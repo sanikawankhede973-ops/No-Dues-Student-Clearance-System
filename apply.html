@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Apply for No-Dues</title>
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <header class="topbar">
+        <div>
+            <h2>🎓 ZEAL POLYTECHNIC, PUNE</h2>
+            <p>No-Dues and Student Clearance Automation System</p>
+        </div>
+        <a href="/">Logout</a>
+    </header>
+
+    <main class="dashboard-content">
+
+        <h1>Apply for No-Dues</h1>
+        <p class="welcome-text">
+            Fill in your details to submit your clearance application.
+        </p>
+
+        <div class="dash-card">
+
+            <form method="POST" action="/apply">
+
+                <div class="input-group">
+                    <label>Student Name</label>
+                    <input type="text" name="student_name"
+                    placeholder="Enter your full name" required>
+                </div>
+
+                <div class="input-group">
+                    <label>Enrollment Number</label>
+                    <input type="text" name="enrollment"
+                    placeholder="Enter enrollment number" required>
+                </div>
+
+                <div class="input-group">
+                    <label>Department</label>
+                    <select name="department" required>
+                        <option value="">Select Department</option>
+                        <option>Computer Engineering</option>
+                        <option>Information Technology</option>
+                        <option>Electronics and Telecommunication</option>
+                        <option>Mechanical Engineering</option>
+                        <option>Civil Engineering</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>Academic Year</label>
+                    <select name="year" required>
+                        <option value="">Select Year</option>
+                        <option>First Year</option>
+                        <option>Second Year</option>
+                        <option>Third Year</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>Reason for No-Dues</label>
+                    <textarea name="reason"
+                    placeholder="Enter reason"
+                    rows="4" required></textarea>
+                </div>
+
+                <button type="submit">Submit Application</button>
+
+            </form>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

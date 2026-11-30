@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Login - Zeal Polytechnic</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="login-container">
+    <h2>ZEAL POLYTECHNIC, PUNE</h2>
+    <p class="subtitle">No-Dues & Student Clearance System</p>
+
+    <form method="POST" action="/login">
+
+        <div class="input-group">
+            <label>Select Role</label>
+            <select name="role" required>
+                <option value="">Select Your Role</option>
+                <option value="student">Student</option>
+                <option value="admin">Admin</option>
+                <option value="library">Library</option>
+                <option value="accounts">Accounts</option>
+                <option value="lab">Laboratory</option>
+                <option value="hod">HOD</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label>Username</label>
+            <input type="text" name="username" placeholder="Enter Username" required>
+        </div>
+
+        <div class="input-group">
+            <label>Password</label>
+            <input type="password" name="password" placeholder="Enter Password" required>
+        </div>
+
+        <button type="submit">Login</button>
+
+    </form>
+
+    <p class="footer">© ZEAL POLYTECHNIC, PUNE</p>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard | Zeal Polytechnic</title>
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <header class="topbar">
+        <div>
+            <h2>🎓 ZEAL POLYTECHNIC, PUNE</h2>
+            <p>No-Dues and Student Clearance Automation System</p>
+        </div>
+
+        <a href="/">Logout</a>
+    </header>
+
+    <main class="dashboard-content">
+
+        <h1>Welcome, {{ username }}!</h1>
+
+        <p class="welcome-text">
+            Welcome to your {{ role|upper }} Dashboard.
+            Manage your No-Dues Clearance activities here.
+        </p>
+
+        <div class="dashboard-cards">
+
+            <div class="dash-card">
+                <h3>📝</h3>
+                <h2>Apply for No-Dues</h2>
+                <p>Submit your No-Dues clearance application online.</p>
+                <a href="/apply" class="card-button">Apply Now</a>
+            </div>
+
+            <div class="dash-card">
+                <h3>📋</h3>
+                <h2>Application Status</h2>
+                <p>Check the current status of your application.</p>
+                <a href="/status" class="card-button">View Status</a>
+            </div>
+
+            <div class="dash-card">
+                <h3>👤</h3>
+                <h2>My Profile</h2>
+                <p>View your student account information.</p>
+                <a href="/profile" class="card-button">View Profile</a>
+            </div>
+
+        </div>
+
+        <div class="notice">
+            <h3>📢 Important Notice</h3>
+            <p>
+                Please complete all department clearances
+                before final HOD approval.
+            </p>
+        </div>
+
+    </main>
+
+    <footer>
+        © 2026 ZEAL POLYTECHNIC, PUNE
+    </footer>
+
+</div>
+
+</body>
+</html>

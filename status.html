@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Application Status | Zeal Polytechnic</title>
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <header class="topbar">
+        <div>
+            <h2>🎓 ZEAL POLYTECHNIC, PUNE</h2>
+            <p>No-Dues and Student Clearance Automation System</p>
+        </div>
+        <a href="/">Logout</a>
+    </header>
+
+    <main class="dashboard-content">
+
+        <h1>Application Status</h1>
+
+        <p class="welcome-text">
+            Track your No-Dues clearance application.
+        </p>
+
+        {% if applications %}
+
+        {% for app in applications %}
+
+        <div class="dash-card">
+
+            <h2>Application Details</h2>
+
+            <p><b>Student Name:</b> {{ app.name }}</p>
+
+            <p><b>Enrollment Number:</b> {{ app.enrollment }}</p>
+
+            <p><b>Department:</b> {{ app.department }}</p>
+
+            <p><b>Academic Year:</b> {{ app.year }}</p>
+
+            <p><b>Application Status:</b>
+                <span class="status-pending">
+                    {{ app.status }}
+                </span>
+            </p>
+
+        </div>
+
+        {% endfor %}
+
+        {% else %}
+
+        <div class="dash-card">
+            <h2>No Application Found</h2>
+            <p>You have not submitted any application yet.</p>
+            <a href="/apply" class="card-button">Apply Now</a>
+        </div>
+
+        {% endif %}
+
+        <br>
+        <a href="/" class="card-button">Back to Login</a>
+
+    </main>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Department Dashboard | Zeal Polytechnic</title>
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <header class="topbar">
+        <div>
+            <h2>🎓 ZEAL POLYTECHNIC, PUNE</h2>
+            <p>No-Dues and Student Clearance Automation System</p>
+        </div>
+        <a href="/">Logout</a>
+    </header>
+
+    <main class="dashboard-content">
+
+        <h1>{{ role|upper }} Dashboard</h1>
+
+        <p class="welcome-text">
+            Welcome! Check and verify student clearance applications.
+        </p>
+
+        <div class="dashboard-cards">
+
+            <div class="dash-card">
+                <h3>📋</h3>
+                <h2>Total Applications</h2>
+                <p>{{ applications|length }} applications received.</p>
+            </div>
+
+            <div class="dash-card">
+                <h3>⏳</h3>
+                <h2>Pending Applications</h2>
+                <p>{{ pending }} applications waiting for verification.</p>
+            </div>
+
+            <div class="dash-card">
+                <h3>✅</h3>
+                <h2>Approved Applications</h2>
+                <p>{{ approved }} applications approved.</p>
+            </div>
+
+        </div>
+
+        <br>
+
+        <div class="dash-card">
+            <h2>Student Applications</h2>
+
+            {% if applications %}
+
+            <div style="overflow-x:auto;">
+                <table width="100%" cellpadding="12">
+                    <tr style="background:#e0edff;">
+                        <th>Student Name</th>
+                        <th>Enrollment</th>
+                        <th>Department</th>
+                        <th>Status</th>
+                    </tr>
+
+                    {% for app in applications %}
+                    <tr>
+                        <td>{{ app.name }}</td>
+                        <td>{{ app.enrollment }}</td>
+                        <td>{{ app.department }}</td>
+                        <td>{{ app.status }}</td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+
+            {% else %}
+            <p>No applications available.</p>
+            {% endif %}
+
+        </div>
+
+    </main>
+
+    <footer>
+        © 2026 ZEAL POLYTECHNIC, PUNE
+    </footer>
+
+</div>
+
+</body>
+</html>
