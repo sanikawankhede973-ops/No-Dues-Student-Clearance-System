@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard | Zeal Polytechnic</title>
+
+<style>
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',Arial,sans-serif;
+}
+
+body {
+    background:#f3f5fb;
+    color:#263252;
+}
+
+.sidebar {
+    width:245px;
+    height:100vh;
+    background:linear-gradient(160deg,#14234b,#353b80,#6652a5);
+    position:fixed;
+    left:0;
+    top:0;
+    padding:30px 20px;
+    color:white;
+    overflow-y:auto;
+}
+
+.logo {
+    font-size:19px;
+    font-weight:800;
+    line-height:1.5;
+    margin-bottom:8px;
+}
+
+.logo-sub {
+    font-size:11px;
+    color:#cbd2f3;
+    letter-spacing:1px;
+    line-height:1.6;
+}
+
+.sidebar-line {
+    height:1px;
+    background:rgba(255,255,255,.2);
+    margin:28px 0;
+}
+
+.menu-title {
+    color:#bdc5ed;
+    font-size:11px;
+    letter-spacing:2px;
+    margin-bottom:15px;
+}
+
+.menu-item {
+    display:block;
+    padding:14px;
+    border-radius:9px;
+    color:#e5e8ff;
+    text-decoration:none;
+    margin-bottom:9px;
+    font-size:14px;
+    transition:.3s;
+}
+
+.menu-item:hover {
+    background:rgba(255,255,255,.12);
+    color:white;
+}
+
+.menu-item.active {
+    background:rgba(255,255,255,.18);
+    color:white;
+    font-weight:700;
+}
+
+.sidebar-footer {
+    position:absolute;
+    bottom:28px;
+    left:20px;
+    right:20px;
+    font-size:11px;
+    color:#cbd2f3;
+}
+
+.main {
+    margin-left:245px;
+    padding:30px 38px;
+}
+
+.topbar {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:35px;
+}
+
+.topbar h2 {
+    font-size:23px;
+    color:#19294f;
+}
+
+.topbar p {
+    color:#858da2;
+    font-size:13px;
+    margin-top:5px;
+}
+
+.logout {
+    background:#fff;
+    color:#51449a;
+    padding:11px 18px;
+    border-radius:9px;
+    text-decoration:none;
+    font-size:13px;
+    font-weight:700;
+    box-shadow:0 3px 12px rgba(20,35,75,.06);
+}
+
+.welcome {
+    background:linear-gradient(110deg,#243b7c,#6654b0);
+    color:white;
+    padding:30px;
+    border-radius:17px;
+    margin-bottom:28px;
+    box-shadow:0 10px 25px rgba(48,51,120,.15);
+}
+
+.welcome span {
+    font-size:11px;
+    letter-spacing:2px;
+    color:#d8dcff;
+}
+
+.welcome h1 {
+    font-size:27px;
+    margin:12px 0 8px;
+}
+
+.welcome p {
+    font-size:13px;
+    color:#e0e3ff;
+}
+
+.section-title {
+    font-size:18px;
+    color:#1e2e56;
+    margin-bottom:18px;
+}
+
+.stats {
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:17px;
+    margin-bottom:32px;
+}
+
+.stat-card {
+    background:white;
+    padding:23px 20px;
+    border-radius:14px;
+    box-shadow:0 5px 20px rgba(25,40,85,.05);
+    border:1px solid #edf0f7;
+}
+
+.stat-icon {
+    width:42px;
+    height:42px;
+    border-radius:11px;
+    display:grid;
+    place-items:center;
+    font-size:20px;
+    margin-bottom:17px;
+}
+
+.blue { background:#e8edff; }
+.orange { background:#fff1dc; }
+.green { background:#e2f7eb; }
+.purple { background:#f0eaff; }
+
+.stat-card p {
+    color:#858da1;
+    font-size:12px;
+    margin-bottom:8px;
+}
+
+.stat-card h2 {
+    color:#1e2d55;
+    font-size:28px;
+}
+
+.table-card {
+    background:white;
+    border-radius:15px;
+    padding:25px;
+    box-shadow:0 5px 20px rgba(25,40,85,.05);
+    overflow-x:auto;
+}
+
+.table-heading {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+}
+
+.table-heading h3 {
+    font-size:17px;
+    color:#1e2d55;
+}
+
+.table-heading span {
+    color:#858da1;
+    font-size:12px;
+}
+
+table {
+    width:100%;
+    border-collapse:collapse;
+    min-width:650px;
+}
+
+th {
+    background:#f6f7fc;
+    color:#596586;
+    font-size:12px;
+    text-align:left;
+    padding:15px 12px;
+}
+
+td {
+    padding:16px 12px;
+    border-bottom:1px solid #edf0f6;
+    font-size:13px;
+    color:#4d5873;
+}
+
+.status {
+    padding:6px 11px;
+    border-radius:20px;
+    font-size:11px;
+    font-weight:700;
+}
+
+.pending {
+    background:#fff1d8;
+    color:#a36a00;
+}
+
+.approved {
+    background:#e0f6e9;
+    color:#18834a;
+}
+
+.rejected {
+    background:#ffe5e5;
+    color:#bd3030;
+}
+
+.empty {
+    text-align:center;
+    padding:30px;
+    color:#858da1;
+}
+
+footer {
+    text-align:center;
+    color:#9299aa;
+    font-size:11px;
+    margin-top:30px;
+}
+
+@media(max-width:1000px) {
+    .stats {
+        grid-template-columns:repeat(2,1fr);
+    }
+}
+
+@media(max-width:650px) {
+    .sidebar {
+        width:100%;
+        height:auto;
+        position:relative;
+        padding:18px;
+    }
+
+    .sidebar-line,.menu-title,.menu-item,.sidebar-footer {
+        display:none;
+    }
+
+    .main {
+        margin-left:0;
+        padding:22px 15px;
+    }
+
+    .topbar h2 {
+        font-size:18px;
+    }
+
+    .welcome {
+        padding:23px;
+    }
+
+    .welcome h1 {
+        font-size:22px;
+    }
+
+    .stats {
+        gap:10px;
+    }
+
+    .stat-card {
+        padding:16px 12px;
+    }
+
+    .stat-card h2 {
+        font-size:23px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <div class="logo">ZEAL POLYTECHNIC</div>
+    <div class="logo-sub">PUNE · NO-DUES PORTAL</div>
+
+    <div class="sidebar-line"></div>
+
+    <div class="menu-title">MAIN MENU</div>
+
+    <a href="/admin" class="menu-item active">▦ &nbsp; Dashboard</a>
+    <a href="#applications" class="menu-item">▤ &nbsp; Applications</a>
+    <a href="/admin/students" class="menu-item">👨‍🎓 &nbsp; Manage Students</a>
+    <a href="/admin/teachers" class="menu-item">👩‍🏫 &nbsp; Manage Teachers</a>
+
+    <div class="sidebar-footer">
+        No-Dues and Student Clearance<br>
+        Automation System
+    </div>
+
+</aside>
+
+<main class="main">
+
+    <div class="topbar">
+        <div>
+            <h2>Admin Dashboard</h2>
+            <p>Welcome to your administration panel.</p>
+        </div>
+
+        <a href="/logout" class="logout">Logout ↗</a>
+    </div>
+
+    <section class="welcome">
+        <span>ADMINISTRATION PANEL</span>
+        <h1>Welcome, Administrator! 👋</h1>
+        <p>Manage student applications and monitor the clearance process.</p>
+    </section>
+
+    <h3 class="section-title">Overview & Statistics</h3>
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <div class="stat-icon blue">👨‍🎓</div>
+            <p>Total Students</p>
+            <h2>{{ total_students }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon purple">📋</div>
+            <p>Total Applications</p>
+            <h2>{{ total_applications }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon orange">⏳</div>
+            <p>Pending Applications</p>
+            <h2>{{ pending_applications }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon green">✓</div>
+            <p>Approved Applications</p>
+            <h2>{{ approved_applications }}</h2>
+        </div>
+
+    </section>
+
+    <section class="table-card" id="applications">
+
+        <div class="table-heading">
+            <h3>Student Applications</h3>
+            <span>Application Records</span>
+        </div>
+
+        {% if applications %}
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Student Name</th>
+                    <th>Enrollment</th>
+                    <th>Department</th>
+                    <th>Year</th>
+                    <th>Application Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for app in applications %}
+                <tr>
+                    <td><strong>{{ app.name }}</strong></td>
+                    <td>{{ app.enrollment }}</td>
+                    <td>{{ app.department }}</td>
+                    <td>{{ app.year }}</td>
+                    <td>{{ app.application_date.strftime('%d-%m-%Y') if app.application_date else '-' }}</td>
+                    <td>
+                        {% if app.status == 'Approved' %}
+                            <span class="status approved">Approved</span>
+                        {% elif app.status == 'Rejected' %}
+                            <span class="status rejected">Rejected</span>
+                        {% else %}
+                            <span class="status pending">Pending</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% else %}
+
+        <div class="empty">No student applications available.</div>
+
+        {% endif %}
+
+    </section>
+
+    <footer>
+        © 2026 ZEAL POLYTECHNIC, PUNE. All Rights Reserved.
+    </footer>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manage Teachers | Zeal Polytechnic</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+body {
+    background: #f3f5fb;
+    color: #263252;
+}
+
+.header {
+    background: linear-gradient(110deg, #243b7c, #6654b0);
+    color: white;
+    padding: 28px 40px;
+}
+
+.header h1 {
+    font-size: 25px;
+    margin-bottom: 7px;
+}
+
+.header p {
+    font-size: 13px;
+    color: #e0e3ff;
+}
+
+.main {
+    padding: 30px 40px;
+}
+
+.top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.top h2 {
+    font-size: 20px;
+}
+
+.back {
+    background: #51449a;
+    color: white;
+    text-decoration: none;
+    padding: 11px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.table-card {
+    background: white;
+    padding: 25px;
+    border-radius: 14px;
+    box-shadow: 0 5px 20px rgba(25,40,85,.05);
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px;
+}
+
+th {
+    background: #f6f7fc;
+    color: #596586;
+    text-align: left;
+    padding: 15px 12px;
+    font-size: 12px;
+}
+
+td {
+    padding: 16px 12px;
+    border-bottom: 1px solid #edf0f6;
+    font-size: 13px;
+    color: #4d5873;
+}
+
+.empty {
+    text-align: center;
+    padding: 30px;
+    color: #858da1;
+}
+
+footer {
+    text-align: center;
+    color: #9299aa;
+    font-size: 11px;
+    margin-top: 30px;
+}
+
+@media(max-width:600px) {
+    .main {
+        padding: 20px 12px;
+    }
+
+    .header {
+        padding: 22px;
+    }
+
+    .top {
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+    <h1>Manage Teachers</h1>
+    <p>ZEAL POLYTECHNIC, PUNE · Teacher Records</p>
+</header>
+
+<main class="main">
+
+    <div class="top">
+        <h2>Registered Teachers</h2>
+        <a href="/admin" class="back">← Back to Dashboard</a>
+    </div>
+
+    <section class="table-card">
+
+        {% if teachers %}
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Teacher Name</th>
+                    <th>Department</th>
+                    <th>Username</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for teacher in teachers %}
+                <tr>
+                    <td><strong>{{ teacher.teacher_name }}</strong></td>
+                    <td>{{ teacher.department }}</td>
+                    <td>{{ teacher.username }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% else %}
+
+        <div class="empty">No teacher records found.</div>
+
+        {% endif %}
+
+    </section>
+
+    <footer>
+        © 2026 ZEAL POLYTECHNIC, PUNE. All Rights Reserved.
+    </footer>
+
+</main>
+
+</body>
+</html>

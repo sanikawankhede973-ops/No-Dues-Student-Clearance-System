@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Dashboard | ZEAL POLYTECHNIC</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .teacher-container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+        .teacher-banner {
+            background: linear-gradient(120deg, #173b70, #5145a9);
+            color: white;
+            padding: 35px;
+            border-radius: 18px;
+            margin-bottom: 25px;
+        }
+        .teacher-banner h1 { margin: 10px 0; }
+        .teacher-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.07);
+        }
+        .subject-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 18px;
+        }
+        .subject-card {
+            border: 1px solid #e4e7ef;
+            border-radius: 12px;
+            padding: 20px;
+            background: #fff;
+        }
+        .subject-card h3 { color: #233f78; }
+        .subject-card p { color: #68738a; }
+        .subject-link {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 10px 16px;
+            background: #273f80;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+        .subject-link:hover { background: #5145a9; }
+        .topbar {
+            background: #142b50;
+            color: white;
+            padding: 18px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logout-link {
+            color: white;
+            text-decoration: none;
+            background: #ffffff22;
+            padding: 9px 15px;
+            border-radius: 7px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <strong>ZEAL POLYTECHNIC, PUNE</strong>
+    <a href="{{ url_for('logout') }}" class="logout-link">Logout</a>
+</div>
+
+<div class="teacher-container">
+
+    <div class="teacher-banner">
+        <span>TEACHER DASHBOARD</span>
+        <h1>Welcome, {{ teacher.teacher_name }}!</h1>
+        <p>Manage your assigned subjects and student submissions.</p>
+    </div>
+
+    <div class="teacher-card">
+        <h2>Teacher Profile</h2>
+        <p><strong>Name:</strong> {{ teacher.teacher_name }}</p>
+        <p><strong>Department:</strong> {{ teacher.department }}</p>
+    </div>
+
+    <div class="teacher-card">
+        <h2>My Assigned Subjects</h2>
+        <br>
+
+        {% if subjects %}
+        <div class="subject-grid">
+
+            {% for subject in subjects %}
+            <div class="subject-card">
+                <h3>{{ subject.subject_name }}</h3>
+                <p>Department: {{ subject.department }}</p>
+                <p>Semester: {{ subject.semester }}</p>
+                <p>Subject Code: {{ subject.subject_code }}</p>
+
+                <a class="subject-link"
+                   href="{{ url_for('teacher_subject', subject_id=subject.subject_id) }}">
+                    View Students →
+                </a>
+            </div>
+            {% endfor %}
+
+        </div>
+        {% else %}
+        <p>No subjects have been assigned to you yet.</p>
+        {% endif %}
+    </div>
+
+</div>
+
+</body>
+</html>

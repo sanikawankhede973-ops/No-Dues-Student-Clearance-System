@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | ZEAL POLYTECHNIC</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="auth-wrapper">
+
+    <div class="auth-left">
+        <div class="brand">
+            <div class="brand-icon">ZP</div>
+            <div>
+                <h2>ZEAL POLYTECHNIC</h2>
+                <p>PUNE, MAHARASHTRA</p>
+            </div>
+        </div>
+
+        <div class="welcome-content">
+            <span class="tag">STUDENT REGISTRATION</span>
+            <h1>Start Your<br>Digital Clearance<br>Journey</h1>
+            <p>
+                Create your student account and manage your
+                No-Dues clearance process online with ease.
+            </p>
+
+            <div class="features">
+                <div>✓ Simple Online Registration</div>
+                <div>✓ Track Your Application</div>
+                <div>✓ Digital Clearance Records</div>
+            </div>
+        </div>
+
+        <div class="left-footer">
+            © 2026 ZEAL POLYTECHNIC, PUNE
+        </div>
+    </div>
+
+    <div class="auth-right">
+        <div class="login-box">
+
+            <div class="mobile-brand">ZEAL POLYTECHNIC, PUNE</div>
+
+            <span class="small-tag">CREATE ACCOUNT</span>
+            <h2>Register Now</h2>
+            <p class="subtitle">Enter your details to create your account.</p>
+
+            <form action="/register" method="POST">
+
+                <label>Full Name</label>
+                <input type="text" name="name"
+                       placeholder="Enter your full name" required>
+
+                <label>Enrollment Number</label>
+                <input type="text" name="enrollment"
+                       placeholder="Enter enrollment number" required>
+
+                <label>Department</label>
+                <select name="department" required>
+                    <option value="">Select Department</option>
+                    <option value="Computer">Computer Engineering</option>
+                    <option value="E&TC">E&TC Engineering</option>
+                    <option value="Mechanical">Mechanical Engineering</option>
+                    <option value="Civil">Civil Engineering</option>
+                    <option value="Robotics">Robotics Engineering</option>
+                </select>
+
+                <label>Academic Year</label>
+                <select name="year" id="year" required>
+                    <option value="">Select Academic Year</option>
+                    <option value="First Year">First Year</option>
+                    <option value="Second Year">Second Year</option>
+                    <option value="Third Year">Third Year</option>
+                </select>
+
+                <label>Semester</label>
+                <select name="semester" id="semester" required>
+                    <option value="">Select Year First</option>
+                </select>
+
+                <label>Username</label>
+                <input type="text" name="username"
+                       placeholder="Create username" required>
+
+                <label>Password</label>
+                <input type="password" name="password"
+                       placeholder="Create password" required>
+
+                <button type="submit">Create Account →</button>
+
+            </form>
+
+            <div class="register-link">
+                Already have an account?
+                <a href="/">Login Here</a>
+            </div>
+
+            <div class="secure-note">
+                🔒 Your Student Account
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+const yearSelect = document.getElementById("year");
+const semesterSelect = document.getElementById("semester");
+
+yearSelect.addEventListener("change", function () {
+
+    semesterSelect.innerHTML = "";
+
+    let semesters = [];
+
+    if (this.value === "First Year") {
+        semesters = [1, 2];
+    }
+    else if (this.value === "Second Year") {
+        semesters = [3, 4];
+    }
+    else if (this.value === "Third Year") {
+        semesters = [5, 6];
+    }
+
+    const defaultOption = document.createElement("option");
+    defaultOption.value = "";
+    defaultOption.textContent = "Select Semester";
+    semesterSelect.appendChild(defaultOption);
+
+    semesters.forEach(function (sem) {
+        const option = document.createElement("option");
+        option.value = sem;
+        option.textContent = "Semester " + sem;
+        semesterSelect.appendChild(option);
+    });
+
+});
+</script>
+
+</body>
+</html>

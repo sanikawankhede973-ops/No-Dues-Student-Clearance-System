@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Clearance | Zeal Polytechnic</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f6fb;
+            color: #26334d;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 22px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            background: #4338ca;
+            padding: 10px 18px;
+            border-radius: 6px;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: 35px auto;
+            padding: 0 18px;
+        }
+
+        .card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 15px #0000000c;
+        }
+
+        h2, h3 {
+            color: #172554;
+        }
+
+        .info {
+            color: #64748b;
+            line-height: 2;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 13px 10px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        th {
+            background: #f1f5f9;
+        }
+
+        select, input {
+            width: 115px;
+            padding: 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+        }
+
+        button {
+            background: #4338ca;
+            color: white;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #312e81;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+
+        .message {
+            background: #e0e7ff;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2 style="color:white;">ZEAL POLYTECHNIC, PUNE</h2>
+    <a href="{{ url_for('logout') }}">Logout</a>
+</header>
+
+<div class="container">
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="card">
+        <h2>{{ subject.subject_name }}</h2>
+        <div class="info">
+            Subject Code: {{ subject.subject_code }}<br>
+            Department: {{ subject.department }}<br>
+            Semester: {{ subject.semester }}
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Student Clearance Records</h3>
+
+        {% if students %}
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Enrollment</th>
+                        <th>Assignment</th>
+                        <th>Journal</th>
+                        <th>Practical</th>
+                        <th>Remarks</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                {% for student in students %}
+
+                    <tr>
+                        <td>{{ student.name }}</td>
+                        <td>{{ student.enrollment }}</td>
+
+                        <td>
+                            <select name="assignment_status"
+                                    form="form{{ student.student_id }}">
+                                <option value="Pending"
+                                {% if student.assignment_status != 'Approved' %}selected{% endif %}>
+                                    Pending
+                                </option>
+                                <option value="Approved"
+                                {% if student.assignment_status == 'Approved' %}selected{% endif %}>
+                                    Approved
+                                </option>
+                            </select>
+                        </td>
+
+                        <td>
+                            <select name="journal_status"
+                                    form="form{{ student.student_id }}">
+                                <option value="Pending"
+                                {% if student.journal_status != 'Approved' %}selected{% endif %}>
+                                    Pending
+                                </option>
+                                <option value="Approved"
+                                {% if student.journal_status == 'Approved' %}selected{% endif %}>
+                                    Approved
+                                </option>
+                            </select>
+                        </td>
+
+                        <td>
+                            <select name="practical_status"
+                                    form="form{{ student.student_id }}">
+                                <option value="Pending"
+                                {% if student.practical_status != 'Approved' %}selected{% endif %}>
+                                    Pending
+                                </option>
+                                <option value="Approved"
+                                {% if student.practical_status == 'Approved' %}selected{% endif %}>
+                                    Approved
+                                </option>
+                            </select>
+                        </td>
+
+                        <td>
+                            <input type="text"
+                                   name="remarks"
+                                   form="form{{ student.student_id }}"
+                                   value="{{ student.remarks or '' }}"
+                                   placeholder="Remarks">
+                        </td>
+
+                        <td>
+                            <form id="form{{ student.student_id }}"
+                                  method="POST"
+                                  action="{{ url_for('teacher_update_clearance',
+                                  subject_id=subject.id,
+                                  student_id=student.student_id) }}">
+                                <button type="submit">Update</button>
+                            </form>
+                        </td>
+                    </tr>
+
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+            <div class="empty">
+                No students found for this subject and semester.
+            </div>
+        {% endif %}
+
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard | ZEAL POLYTECHNIC</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .dashboard-page {
+            min-height: 100vh;
+            background: #f4f6fc;
+        }
+
+        .topbar {
+            background: #172750;
+            color: white;
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .topbar h2 { font-size: 19px; }
+        .topbar span { font-size: 12px; color: #d5dcf5; }
+
+        .logout {
+            color: white;
+            background: #6554b4;
+            padding: 10px 17px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .dashboard-content {
+            max-width: 1100px;
+            margin: auto;
+            padding: 40px 22px;
+        }
+
+        .welcome {
+            background: linear-gradient(120deg, #293d82, #7458bd);
+            padding: 35px;
+            color: white;
+            border-radius: 18px;
+            margin-bottom: 28px;
+        }
+
+        .welcome h1 { font-size: 28px; margin-bottom: 10px; }
+        .welcome p { color: #e4e8ff; margin-top: 8px; }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .dash-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(20,35,80,.06);
+        }
+
+        .dash-card h3 {
+            font-size: 17px;
+            margin: 10px 0;
+            color: #263b79;
+        }
+
+        .dash-card p {
+            color: #7c849a;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .dash-icon { font-size: 27px; }
+
+        .action-link {
+            display: inline-block;
+            margin-top: 17px;
+            padding: 11px 18px;
+            background: #293d82;
+            color: white;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .section-title {
+            color: #202d52;
+            font-size: 21px;
+            margin: 32px 0 17px;
+        }
+
+        .application-list,
+        .subject-clearance-section,
+        .department-section {
+            background: white;
+            padding: 23px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(20,35,80,.05);
+            margin-bottom: 28px;
+        }
+
+        .application-list,
+        .subject-table-wrapper,
+        .department-table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 14px;
+            border-bottom: 1px solid #edf0f6;
+            font-size: 13px;
+        }
+
+        th { color: #293d82; }
+
+        .status-pill {
+            display: inline-block;
+            min-width: 76px;
+            text-align: center;
+            padding: 7px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .status-pill.approved {
+            background: #e5f7ed;
+            color: #16834b;
+        }
+
+        .status-pill.pending {
+            background: #fff2dc;
+            color: #a66a00;
+        }
+
+        .status-pill.rejected {
+            background: #fde8e8;
+            color: #c03939;
+        }
+
+        .subject-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .subject-heading h2 {
+            color: #202f5c;
+            font-size: 21px;
+        }
+
+        .subject-count {
+            background: #edf0ff;
+            color: #344b96;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .description {
+            color: #7b8499;
+            font-size: 13px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .subject-table,
+        .department-table {
+            min-width: 700px;
+        }
+
+        .subject-table thead,
+        .department-table thead {
+            background: #f0f3fb;
+        }
+
+        .subject-name {
+            color: #263b79;
+            font-weight: 700;
+        }
+
+        .no-records {
+            text-align: center;
+            padding: 25px;
+            background: #f8f9fd;
+            border-radius: 10px;
+            color: #7b8499;
+            font-size: 14px;
+        }
+
+        .final-clearance {
+            background: white;
+            padding: 28px;
+            border-radius: 16px;
+            margin: 30px 0;
+            box-shadow: 0 5px 22px rgba(20,35,80,.06);
+            border: 1px solid #e9edf6;
+            text-align: center;
+        }
+
+        .final-clearance h2 {
+            color: #202f5c;
+            margin-bottom: 15px;
+            font-size: 21px;
+        }
+
+        .final-status {
+            display: inline-block;
+            padding: 13px 22px;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 15px;
+            letter-spacing: .3px;
+        }
+
+        .final-status.approved {
+            background: #e5f7ed;
+            color: #16834b;
+        }
+
+        .final-status.pending {
+            background: #fff2dc;
+            color: #a66a00;
+        }
+
+        .final-status.rejected {
+            background: #fde8e8;
+            color: #c03939;
+        }
+
+        .final-status.not-applied {
+            background: #edf0f6;
+            color: #59647a;
+        }
+
+        .final-note {
+            color: #69758c;
+            font-size: 13px;
+            line-height: 1.7;
+            margin-top: 15px;
+        }
+
+        @media(max-width: 500px) {
+            .topbar { padding: 16px; }
+            .welcome { padding: 25px; }
+            .welcome h1 { font-size: 23px; }
+            .subject-clearance-section,
+            .department-section { padding: 17px; }
+        }
+    </style>
+</head>
+
+<body class="dashboard-page">
+
+<header class="topbar">
+    <div>
+        <h2>ZEAL POLYTECHNIC, PUNE</h2>
+        <span>STUDENT SUBMISSION CLEARANCE PORTAL</span>
+    </div>
+    <a href="/logout" class="logout">Logout ↗</a>
+</header>
+
+<main class="dashboard-content">
+
+    <section class="welcome">
+        <h1>Welcome, {{ student.name if student else 'Student' }} 👋</h1>
+        <p>Manage your submission clearance and track all approval statuses.</p>
+        <p>Student Portal | Academic Clearance System</p>
+    </section>
+
+    <section class="dashboard-grid">
+
+        <div class="dash-card">
+            <div class="dash-icon">📝</div>
+            <h3>Apply for No-Dues</h3>
+            <p>Submit your online No-Dues clearance application.</p>
+            <a href="/apply" class="action-link">Apply Now →</a>
+        </div>
+
+        <div class="dash-card">
+            <div class="dash-icon">📊</div>
+            <h3>Track Application</h3>
+            <p>Check your application and department approval status.</p>
+            <a href="/status" class="action-link">View Status →</a>
+        </div>
+
+        <div class="dash-card">
+            <div class="dash-icon">👤</div>
+            <h3>My Profile</h3>
+            <p>
+                Enrollment: {{ student.enrollment }}<br>
+                Department: {{ student.department }}<br>
+                Year: {{ student.year }}<br>
+                Semester: {{ student.semester }}
+            </p>
+        </div>
+
+    </section>
+
+    <!-- FINAL CLEARANCE STATUS -->
+
+    <section class="final-clearance">
+
+        <h2>Overall Clearance Status</h2>
+
+        {% if final_clearance_status == "ALL CLEARANCES APPROVED" %}
+
+            <span class="final-status approved">
+                ✓ ALL CLEARANCES APPROVED
+            </span>
+
+            <p class="final-note">
+                Your subject and department clearances are completed.
+                Show this status to your teacher for Hall Ticket verification.
+            </p>
+
+        {% elif final_clearance_status == "Rejected" %}
+
+            <span class="final-status rejected">
+                ✕ CLEARANCE REJECTED
+            </span>
+
+            <p class="final-note">
+                Your clearance has been rejected. Please check the remarks
+                and contact the concerned department.
+            </p>
+
+        {% elif final_clearance_status == "Not Applied" %}
+
+            <span class="final-status not-applied">
+                NOT APPLIED
+            </span>
+
+            <p class="final-note">
+                Please submit your No-Dues application to start the clearance process.
+            </p>
+
+        {% else %}
+
+            <span class="final-status pending">
+                ⏳ CLEARANCE PENDING
+            </span>
+
+            <p class="final-note">
+                Some subject or department approvals are still pending.
+                Complete all required clearances to get final approval.
+            </p>
+
+        {% endif %}
+
+    </section>
+
+    <!-- APPLICATIONS -->
+
+    <h2 class="section-title">My Applications</h2>
+
+    <section class="application-list">
+        <table>
+            <thead>
+                <tr>
+                    <th>Application ID</th>
+                    <th>Reason</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for app in applications %}
+                <tr>
+                    <td>#{{ app.id }}</td>
+                    <td>{{ app.reason }}</td>
+                    <td>{{ app.application_date }}</td>
+                    <td>
+                        <span class="status-pill {{ app.status|lower }}">
+                            {{ app.status }}
+                        </span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4">No applications submitted yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    <!-- SUBJECT CLEARANCE -->
+
+    <section class="subject-clearance-section">
+
+        <div class="subject-heading">
+            <h2>Subject Clearance Status</h2>
+
+            {% if subject_clearances %}
+            <span class="subject-count">
+                {{ subject_clearances|length }} Subjects
+            </span>
+            {% endif %}
+        </div>
+
+        <p class="description">
+            Track Assignment, Journal, Practical and Teacher approval
+            for every subject in your current semester.
+        </p>
+
+        {% if subject_clearances %}
+
+        <div class="subject-table-wrapper">
+            <table class="subject-table">
+                <thead>
+                    <tr>
+                        <th>Subject Name</th>
+                        <th>Subject Code</th>
+                        <th>Assignment</th>
+                        <th>Journal</th>
+                        <th>Practical</th>
+                        <th>Teacher Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in subject_clearances %}
+                    <tr>
+                        <td class="subject-name">
+                            {{ item.subject_name }}
+                        </td>
+
+                        <td>{{ item.subject_code }}</td>
+
+                        <td>
+                            <span class="status-pill {{ item.assignment_status|lower }}">
+                                {{ item.assignment_status }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="status-pill {{ item.journal_status|lower }}">
+                                {{ item.journal_status }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="status-pill {{ item.practical_status|lower }}">
+                                {{ item.practical_status }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="status-pill {{ item.teacher_status|lower }}">
+                                {{ item.teacher_status }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+
+        <div class="no-records">
+            No subjects are available for your department and semester.
+        </div>
+
+        {% endif %}
+
+    </section>
+
+    <!-- DEPARTMENT CLEARANCE -->
+
+    <section class="department-section">
+
+        <div class="subject-heading">
+            <h2>Department Clearance Status</h2>
+        </div>
+
+        <p class="description">
+            Check the approval status of Library, Accounts, Laboratory and HOD.
+        </p>
+
+        {% if department_approvals %}
+
+        <div class="department-table-wrapper">
+            <table class="department-table">
+                <thead>
+                    <tr>
+                        <th>Department</th>
+                        <th>Approval Status</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in department_approvals %}
+                    <tr>
+                        <td class="subject-name">
+                            {{ item.department_name }}
+                        </td>
+
+                        <td>
+                            <span class="status-pill {{ item.approval_status|lower }}">
+                                {{ item.approval_status }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ item.remarks or '-' }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+
+        <div class="no-records">
+            No department approvals available. Please submit your application first.
+        </div>
+
+        {% endif %}
+
+    </section>
+
+    <section class="final-clearance">
+        <h2>Hall Ticket Verification</h2>
+        <p class="final-note">
+            After all subject and department clearances are approved,
+            show your dashboard to your teacher.
+            Hall Ticket will be verified and given by the teacher.
+        </p>
+    </section>
+
+</main>
+
+</body>
+</html>

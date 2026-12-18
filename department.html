@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Department Dashboard | Zeal Polytechnic</title>
+<style>
+* { box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI',Arial,sans-serif; }
+body { background:#f3f5fb; color:#253252; }
+header { background:linear-gradient(110deg,#172750,#514a9c); color:white; padding:22px 6%; display:flex; justify-content:space-between; align-items:center; }
+header h2 { font-size:19px; }
+header p { font-size:12px; color:#dce1ff; margin-top:5px; }
+header a { background:#7664c6; color:white; padding:10px 16px; border-radius:8px; color:white; text-decoration:none; }
+.page { max-width:1150px; margin:40px auto; padding:0 20px; }
+.heading { margin-bottom:25px; }
+.heading span { color:#6957bb; font-size:12px; font-weight:bold; letter-spacing:2px; }
+.heading h1 { color:#19294f; font-size:30px; margin:10px 0; }
+.heading p { color:#7b849b; font-size:14px; }
+.card { background:white; padding:24px; border-radius:15px; box-shadow:0 6px 25px rgba(25,40,85,.06); margin-bottom:20px; overflow-x:auto; }
+.card h3 { color:#293d82; margin-bottom:16px; }
+table { width:100%; border-collapse:collapse; min-width:750px; }
+th,td { padding:14px; text-align:left; border-bottom:1px solid #edf0f6; font-size:13px; }
+th { background:#f7f8fc; color:#293d82; }
+.badge { display:inline-block; padding:6px 10px; border-radius:20px; background:#fff1d6; color:#946000; font-size:11px; }
+.approved { background:#e0f6e9; color:#18834a; }
+.rejected { background:#ffe5e5; color:#bd3030; }
+textarea { width:100%; min-width:120px; padding:9px; border:1px solid #dfe3ef; border-radius:7px; margin-bottom:8px; resize:vertical; }
+.action { padding:9px 12px; border:0; border-radius:7px; color:white; cursor:pointer; margin:3px; }
+.yes { background:#218653; }
+.no { background:#d34b4b; }
+.empty { text-align:center; padding:30px; color:#858da1; }
+@media(max-width:500px) { header { padding:17px; } header h2 { font-size:15px; } .heading h1 { font-size:25px; } }
+</style>
+</head>
+<body>
+
+<header>
+<div>
+<h2>ZEAL POLYTECHNIC, PUNE</h2>
+<p>DEPARTMENT CLEARANCE PORTAL</p>
+</div>
+<a href="/logout">Logout ↗</a>
+</header>
+
+<main class="page">
+<div class="heading">
+<span>DEPARTMENT PANEL</span>
+<h1>{{ department_name }} Dashboard</h1>
+<p>Review and process student No-Dues applications.</p>
+</div>
+
+<div class="card">
+<h3>Student Applications</h3>
+
+{% if applications %}
+<table>
+<thead>
+<tr>
+<th>Application ID</th>
+<th>Student</th>
+<th>Enrollment</th>
+<th>Reason</th>
+<th>Approval Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+{% for app in applications %}
+<tr>
+<td>#{{ app.application_id }}</td>
+<td>{{ app.name }}</td>
+<td>{{ app.enrollment }}</td>
+<td>{{ app.reason }}</td>
+<td>
+{% if app.approval_status == 'Approved' %}
+<span class="badge approved">Approved</span>
+{% elif app.approval_status == 'Rejected' %}
+<span class="badge rejected">Rejected</span>
+{% else %}
+<span class="badge">Pending</span>
+{% endif %}
+</td>
+<td>
+{% if app.approval_status == 'Pending' %}
+<form action="/approve/{{ app.approval_id }}" method="POST">
+<textarea name="remarks" placeholder="Enter remarks (optional)" rows="2"></textarea>
+<button class="action yes" name="decision" value="Approved">Approve</button>
+<button class="action no" name="decision" value="Rejected">Reject</button>
+</form>
+{% else %}
+Already Processed
+{% endif %}
+</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}
+<div class="empty">No applications available.</div>
+{% endif %}
+
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Zeal Polytechnic</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="auth-wrapper">
+
+    <div class="auth-left">
+
+        <div class="brand">
+            <div class="brand-icon">ZP</div>
+            <div>
+                <h2>ZEAL POLYTECHNIC</h2>
+                <p>PUNE</p>
+            </div>
+        </div>
+
+        <div class="welcome-content">
+            <span class="tag">COLLEGE MANAGEMENT PORTAL</span>
+
+            <h1>Welcome to<br>Digital Clearance System</h1>
+
+            <p>
+                A simple and smart platform to manage student
+                clearance, subject submissions and college applications.
+            </p>
+
+            <div class="features">
+                <div>✓ &nbsp; Student Clearance Management</div>
+                <div>✓ &nbsp; Subject-wise Submission Tracking</div>
+                <div>✓ &nbsp; Online Leave Applications</div>
+                <div>✓ &nbsp; Digital Approval System</div>
+            </div>
+        </div>
+
+        <div class="left-footer">
+            © 2026 ZEAL POLYTECHNIC, PUNE
+        </div>
+
+    </div>
+
+    <div class="auth-right">
+
+        <div class="login-box">
+
+            <div class="mobile-brand">ZEAL POLYTECHNIC, PUNE</div>
+
+            <span class="small-tag">WELCOME BACK</span>
+
+            <h2>Sign In</h2>
+
+            <p class="subtitle">
+                Enter your login details to access your account.
+            </p>
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <p style="color:#d34b4b; font-size:13px; margin-bottom:12px;">
+                            {{ message }}
+                        </p>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form action="/login" method="POST">
+
+                <label>Username</label>
+                <input
+                    type="text"
+                    name="username"
+                    placeholder="Enter your username"
+                    required
+                >
+
+                <label>Password</label>
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    required
+                >
+
+                <label>Login As</label>
+
+                <select name="role" required>
+                    <option value="">Select your role</option>
+                    <option value="student">Student</option>
+                    <option value="teacher">Teacher</option>
+                    <option value="admin">Admin</option>
+                    <option value="library">Library</option>
+                    <option value="accounts">Accounts</option>
+                    <option value="lab">Laboratory</option>
+                    <option value="hod">HOD</option>
+                </select>
+
+                <button type="submit">Sign In →</button>
+
+            </form>
+
+            <div class="register-link">
+                Don't have an account?
+                <a href="/register">Create Account</a>
+            </div>
+
+            <div class="secure-note">
+                Secure College Management Portal
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

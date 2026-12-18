@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apply for No-Dues | Zeal Polytechnic</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+        body { background: #f3f5fb; color: #253252; }
+        header {
+            background: linear-gradient(110deg, #172750, #514a9c);
+            color: white; padding: 22px 6%;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        header h2 { font-size: 20px; }
+        header p { font-size: 12px; color: #dce1ff; margin-top: 5px; }
+        header a { color: white; text-decoration: none; background: #7664c6; padding: 10px 17px; border-radius: 8px; }
+        .page { max-width: 850px; margin: 40px auto; padding: 0 18px; }
+        .heading { margin-bottom: 25px; }
+        .heading span { color: #6957bb; font-size: 12px; font-weight: bold; letter-spacing: 2px; }
+        .heading h1 { font-size: 30px; margin: 10px 0; color: #19294f; }
+        .heading p { color: #7b849b; font-size: 14px; }
+        .form-card {
+            background: white; padding: 32px; border-radius: 17px;
+            box-shadow: 0 8px 30px rgba(25,40,85,.07);
+        }
+        .form-card h3 { font-size: 19px; margin-bottom: 22px; color: #293d82; }
+        label { display: block; margin: 18px 0 9px; font-size: 13px; font-weight: 700; }
+        textarea {
+            width: 100%; min-height: 150px; padding: 15px;
+            border: 1px solid #dfe3ef; border-radius: 10px;
+            background: #f9faff; font-size: 14px; resize: vertical; outline: none;
+        }
+        textarea:focus { border-color: #6958bd; box-shadow: 0 0 0 3px #6958bd18; }
+        button {
+            margin-top: 23px; width: 100%; padding: 15px;
+            background: linear-gradient(100deg, #293d82, #7256bd);
+            color: white; border: none; border-radius: 10px;
+            font-size: 15px; font-weight: bold; cursor: pointer;
+        }
+        button:hover { opacity: .92; }
+        .note { margin-top: 20px; padding: 15px; background: #f0efff; color: #514a91; border-radius: 9px; font-size: 13px; line-height: 1.6; }
+        footer { text-align: center; padding: 25px; color: #9299aa; font-size: 12px; }
+        @media(max-width: 500px) {
+            header { padding: 18px; }
+            header h2 { font-size: 15px; }
+            .form-card { padding: 22px; }
+            .heading h1 { font-size: 25px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div>
+        <h2>ZEAL POLYTECHNIC, PUNE</h2>
+        <p>NO-DUES STUDENT CLEARANCE SYSTEM</p>
+    </div>
+    <a href="/dashboard">← Dashboard</a>
+</header>
+
+<main class="page">
+    <div class="heading">
+        <span>STUDENT SERVICES</span>
+        <h1>Apply for No-Dues</h1>
+        <p>Submit your clearance application online.</p>
+    </div>
+
+    <div class="form-card">
+        <h3>Application Details</h3>
+
+        <form action="/apply" method="POST">
+            <label for="reason">Reason for No-Dues Application</label>
+            <textarea id="reason" name="reason"
+                placeholder="Enter your reason for applying for No-Dues clearance..."
+                required></textarea>
+
+            <button type="submit">Submit Application →</button>
+        </form>
+
+        <div class="note">
+            <strong>Important:</strong> Your application will be sent to
+            the concerned departments for verification. You can track
+            your application status from your Student Dashboard.
+        </div>
+    </div>
+</main>
+
+<footer>© 2026 ZEAL POLYTECHNIC, PUNE | Student Portal</footer>
+
+</body>
+</html>
