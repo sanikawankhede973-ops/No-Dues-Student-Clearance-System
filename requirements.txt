@@ -1,3 +1,4 @@
 Flask
+Flask-SQLAlchemy
 gunicorn
-mysql-connector-python
+psycopg2-binary

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Archived Students | Zeal Polytechnic{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Archived Student Records</h1>
+        <p class="subtitle">
+            View and restore pass-out or archived student accounts.
+        </p>
+    </div>
+</div>
+
+<div class="dashboard-card section-card">
+
+    <h2>Archived Students</h2>
+
+    {% if students %}
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Enrollment Number</th>
+                    <th>Department</th>
+                    <th>Year</th>
+                    <th>Semester</th>
+                    <th>Division</th>
+                    <th>Username</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for student in students %}
+                <tr>
+                    <td>{{ student.name }}</td>
+                    <td>{{ student.enrollment }}</td>
+                    <td>{{ student.department }}</td>
+                    <td>{{ student.year }}</td>
+                    <td>{{ student.semester }}</td>
+                    <td>{{ student.division }}</td>
+                    <td>{{ student.username }}</td>
+
+                    <td>
+                        <form method="POST"
+                              action="{{ url_for('restore_student', student_id=student.id) }}"
+                              onsubmit="return confirm('Restore this student account?');">
+
+                            <button type="submit" class="btn-small">
+                                Restore
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+        <h3>No Archived Students</h3>
+        <p>Archived student records will appear here.</p>
+    </div>
+
+    {% endif %}
+
+</div>
+
+<div class="dashboard-card">
+    <a href="{{ url_for('admin_dashboard') }}" class="btn-secondary">
+        Back to Admin Dashboard
+    </a>
+</div>
+
+{% endblock %}

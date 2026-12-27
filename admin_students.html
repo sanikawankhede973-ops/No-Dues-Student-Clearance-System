@@ -1,180 +1,146 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Manage Students | Zeal Polytechnic</title>
+{% extends "base.html" %}
 
-<style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: 'Segoe UI', Arial, sans-serif;
-}
+{% block content %}
 
-body {
-    background: #f3f5fb;
-    color: #263252;
-}
-
-.header {
-    background: linear-gradient(110deg, #243b7c, #6654b0);
-    color: white;
-    padding: 28px 40px;
-}
-
-.header h1 {
-    font-size: 25px;
-    margin-bottom: 7px;
-}
-
-.header p {
-    font-size: 13px;
-    color: #e0e3ff;
-}
-
-.main {
-    padding: 30px 40px;
-}
-
-.top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 22px;
-}
-
-.top h2 {
-    font-size: 20px;
-}
-
-.back {
-    background: #51449a;
-    color: white;
-    text-decoration: none;
-    padding: 11px 18px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 600;
-}
-
-.table-card {
-    background: white;
-    padding: 25px;
-    border-radius: 14px;
-    box-shadow: 0 5px 20px rgba(25,40,85,.05);
-    overflow-x: auto;
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 750px;
-}
-
-th {
-    background: #f6f7fc;
-    color: #596586;
-    text-align: left;
-    padding: 15px 12px;
-    font-size: 12px;
-}
-
-td {
-    padding: 16px 12px;
-    border-bottom: 1px solid #edf0f6;
-    font-size: 13px;
-    color: #4d5873;
-}
-
-.empty {
-    text-align: center;
-    padding: 30px;
-    color: #858da1;
-}
-
-footer {
-    text-align: center;
-    color: #9299aa;
-    font-size: 11px;
-    margin-top: 30px;
-}
-
-@media(max-width:600px) {
-    .main {
-        padding: 20px 12px;
-    }
-
-    .header {
-        padding: 22px;
-    }
-
-    .top {
-        gap: 12px;
-        flex-wrap: wrap;
-    }
-}
-</style>
-</head>
-
-<body>
-
-<header class="header">
+<div class="dashboard-header">
     <h1>Manage Students</h1>
-    <p>ZEAL POLYTECHNIC, PUNE · Student Records</p>
-</header>
+    <p>View, manage, archive and delete student records.</p>
+</div>
 
-<main class="main">
+<div class="dashboard-card section-card">
+    <h2>Student Management</h2>
 
-    <div class="top">
-        <h2>Registered Students</h2>
-        <a href="/admin" class="back">← Back to Dashboard</a>
+    <form id="bulkDeleteForm"
+          method="POST"
+          action="{{ url_for('bulk_delete_students') }}"
+          onsubmit="return confirm('Delete selected students? Students with application history will be archived.');">
+    </form>
+
+    <div class="action-buttons" style="margin-bottom:20px;">
+        <button type="submit" form="bulkDeleteForm" class="btn btn-danger">
+            Delete Selected
+        </button>
+
+        <button type="button" class="btn btn-primary"
+                onclick="selectAllStudents()">
+            Select All
+        </button>
+
+        <button type="button" class="btn btn-secondary"
+                onclick="clearSelection()">
+            Clear Selection
+        </button>
     </div>
 
-    <section class="table-card">
-
-        {% if students %}
-
+    <div class="table-responsive">
         <table>
             <thead>
                 <tr>
-                    <th>Student Name</th>
+                    <th>Select</th>
+                    <th>Name</th>
                     <th>Enrollment</th>
                     <th>Department</th>
                     <th>Year</th>
                     <th>Semester</th>
+                    <th>Division</th>
                     <th>Username</th>
+                    <th>Status</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
 
             <tbody>
                 {% for student in students %}
                 <tr>
-                    <td><strong>{{ student.name }}</strong></td>
-                    <td>{{ student.enrollment }}</td>
-                    <td>{{ student.department }}</td>
-                    <td>{{ student.year }}</td>
-                    <td>{{ student.semester }}</td>
+                    <td>
+                        <input type="checkbox"
+                               name="student_ids"
+                               value="{{ student.id }}"
+                               class="student-checkbox"
+                               form="bulkDeleteForm">
+                    </td>
+
+                    <td>{{ student.name }}</td>
+                    <td>{{ student.enrollment or '-' }}</td>
+                    <td>{{ student.department or '-' }}</td>
+                    <td>{{ student.year or '-' }}</td>
+                    <td>{{ student.semester or '-' }}</td>
+                    <td>{{ student.division or '-' }}</td>
                     <td>{{ student.username }}</td>
+
+                    <td>
+                        {% if student.active %}
+                            <span class="status-approved">Active</span>
+                        {% else %}
+                            <span class="status-rejected">Inactive</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <div class="action-buttons">
+
+                            <a href="{{ url_for('edit_user', user_id=student.id) }}"
+                               class="btn btn-primary">
+                                Edit
+                            </a>
+
+                            <button type="submit"
+                                    form="archive-student-{{ student.id }}"
+                                    class="btn btn-secondary"
+                                    onclick="return confirm('Archive this student?');">
+                                Archive
+                            </button>
+
+                            <button type="submit"
+                                    form="delete-student-{{ student.id }}"
+                                    class="btn btn-danger"
+                                    onclick="return confirm('Delete this student?');">
+                                Delete
+                            </button>
+
+                        </div>
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="10" style="text-align:center;">
+                        No students found.
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
+    </div>
 
-        {% else %}
+    {% for student in students %}
 
-        <div class="empty">No student records found.</div>
+    <form id="archive-student-{{ student.id }}"
+          method="POST"
+          action="{{ url_for('archive_student', user_id=student.id) }}">
+    </form>
 
-        {% endif %}
+    <form id="delete-student-{{ student.id }}"
+          method="POST"
+          action="{{ url_for('delete_student', user_id=student.id) }}">
+    </form>
 
-    </section>
+    {% endfor %}
 
-    <footer>
-        © 2026 ZEAL POLYTECHNIC, PUNE. All Rights Reserved.
-    </footer>
+</div>
 
-</main>
+<script>
+function selectAllStudents() {
+    document.querySelectorAll(".student-checkbox").forEach(function(box) {
+        box.checked = true;
+    });
+}
 
-</body>
-</html>
+function clearSelection() {
+    document.querySelectorAll(".student-checkbox").forEach(function(box) {
+        box.checked = false;
+    });
+}
+</script>
+
+{% endblock %}

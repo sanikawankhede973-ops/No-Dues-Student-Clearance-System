@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container">
+    <div class="card">
+        <h2>My Student Profile</h2>
+
+        <form method="POST">
+
+            <label>Full Name</label>
+            <input type="text" name="name"
+                   value="{{ student.name }}" required>
+
+            <label>Username</label>
+            <input type="text" name="username"
+                   value="{{ student.username }}" required>
+
+            <label>Enrollment Number</label>
+            <input type="text"
+                   value="{{ student.enrollment }}" readonly>
+
+            <label>Department</label>
+            <input type="text"
+                   value="{{ student.department }}" readonly>
+
+            <label>Year</label>
+            <input type="text"
+                   value="{{ student.year }}" readonly>
+
+            <label>Semester</label>
+            <input type="text"
+                   value="{{ student.semester }}" readonly>
+
+            <label>Division</label>
+            <input type="text"
+                   value="{{ student.division }}" readonly>
+
+            <hr>
+
+            <h3>Change Password</h3>
+            <label>New Password</label>
+            <input type="password" name="password"
+                   minlength="8"
+                   placeholder="Enter new password">
+
+            <button type="submit" class="btn-primary">
+                Update Profile
+            </button>
+
+        </form>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,107 +1,133 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Application Status | Zeal Polytechnic</title>
-<style>
-* { box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI',Arial,sans-serif; }
-body { background:#f3f5fb; color:#253252; }
-header { background:linear-gradient(110deg,#172750,#514a9c); color:white; padding:22px 6%; display:flex; justify-content:space-between; align-items:center; }
-header h2 { font-size:19px; }
-header p { font-size:12px; margin-top:5px; color:#dce1ff; }
-header a { background:#7664c6; color:white; text-decoration:none; padding:10px 16px; border-radius:8px; }
-.page { max-width:1050px; margin:40px auto; padding:0 20px; }
-.heading { margin-bottom:25px; }
-.heading span { color:#6957bb; font-size:12px; font-weight:bold; letter-spacing:2px; }
-.heading h1 { font-size:30px; color:#19294f; margin:10px 0; }
-.heading p { color:#7b849b; font-size:14px; }
-.application { background:white; padding:25px; border-radius:15px; margin-bottom:22px; box-shadow:0 6px 25px rgba(25,40,85,.06); overflow-x:auto; }
-.application h3 { color:#293d82; margin-bottom:14px; }
-.details { color:#68728a; font-size:13px; line-height:2; margin-bottom:20px; }
-table { width:100%; border-collapse:collapse; min-width:480px; }
-th,td { padding:14px; text-align:left; border-bottom:1px solid #edf0f6; font-size:13px; }
-th { color:#293d82; background:#f7f8fc; }
-.status { display:inline-block; padding:6px 11px; border-radius:20px; background:#fff1d6; color:#946000; font-size:11px; font-weight:bold; }
-.approved { background:#e0f6e9; color:#18834a; }
-.rejected { background:#ffe5e5; color:#bd3030; }
-.empty { text-align:center; color:#858da1; padding:25px; }
-.apply-link { display:inline-block; background:#293d82; color:white; padding:12px 18px; border-radius:9px; text-decoration:none; margin-top:15px; font-size:13px; }
-footer { text-align:center; color:#9299aa; padding:25px; font-size:12px; }
-</style>
-</head>
-<body>
+{% extends "base.html" %}
+{% block title %}My Clearance Status | Zeal Polytechnic{% endblock %}
 
-<header>
-<div>
-<h2>ZEAL POLYTECHNIC, PUNE</h2>
-<p>NO-DUES STUDENT CLEARANCE SYSTEM</p>
-</div>
-<a href="/dashboard">← Dashboard</a>
-</header>
+{% block content %}
 
-<main class="page">
-<div class="heading">
-<span>STUDENT SERVICES</span>
-<h1>Application Status</h1>
-<p>Track your No-Dues application and department approvals.</p>
+<div class="page-header">
+    <div>
+        <h1>My Clearance Status</h1>
+        <p class="subtitle">Track your No-Dues application and approvals.</p>
+    </div>
 </div>
 
-{% for app in applications %}
-<section class="application">
-<h3>Application #{{ app.id }}</h3>
-<div class="details">
-<strong>Reason:</strong> {{ app.reason }}<br>
-<strong>Application Date:</strong> {{ app.application_date }}<br>
-<strong>Overall Status:</strong>
-{% if app.status == 'Approved' %}
-<span class="status approved">Approved</span>
-{% elif app.status == 'Rejected' %}
-<span class="status rejected">Rejected</span>
-{% else %}
-<span class="status">Pending</span>
-{% endif %}
+{% if latest_application %}
+
+<div class="dashboard-card">
+    <h2>Application Information</h2>
+
+    <p><strong>Application ID:</strong> {{ latest_application.id }}</p>
+    <p><strong>Applied On:</strong> {{ latest_application.applied_at }}</p>
+    <p><strong>Current Status:</strong>
+        <span class="status-badge">{{ latest_application.status }}</span>
+    </p>
 </div>
 
-<h3>Department Approval Details</h3>
-<table>
-<thead>
-<tr>
-<th>Department</th>
-<th>Approval Status</th>
-<th>Remarks</th>
-</tr>
-</thead>
-<tbody>
-{% for approval in approvals %}
-{% if approval.application_id == app.id %}
-<tr>
-<td>{{ approval.department_name }}</td>
-<td>
-{% if approval.approval_status == 'Approved' %}
-<span class="status approved">Approved</span>
-{% elif approval.approval_status == 'Rejected' %}
-<span class="status rejected">Rejected</span>
-{% else %}
-<span class="status">Pending</span>
-{% endif %}
-</td>
-<td>{{ approval.remarks or '-' }}</td>
-</tr>
-{% endif %}
-{% endfor %}
-</tbody>
-</table>
-</section>
-{% else %}
-<section class="application empty">
-<h3>No Applications Found</h3>
-<p>You have not submitted any No-Dues application yet.</p>
-<a href="/apply" class="apply-link">Apply Now →</a>
-</section>
-{% endfor %}
+<div class="dashboard-card section-card">
+    <h2>Subject-wise Clearance</h2>
 
-</main>
-<footer>© 2026 ZEAL POLYTECHNIC, PUNE | Student Portal</footer>
-</body>
-</html>
+    {% if subject_clearances %}
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Subject Code</th>
+                    <th>Assignment</th>
+                    <th>Journal</th>
+                    <th>Practical</th>
+                    <th>Final Teacher Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for clearance in subject_clearances %}
+                <tr>
+                    <td>{{ clearance.subject.name }}</td>
+                    <td>{{ clearance.subject.code }}</td>
+                    <td>{{ clearance.assignment_status }}</td>
+                    <td>{{ clearance.journal_status }}</td>
+                    <td>{{ clearance.practical_status }}</td>
+                    <td>
+                        <span class="status-badge">
+                            {{ clearance.teacher_status }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p>No subject clearance records found.</p>
+    {% endif %}
+</div>
+
+<div class="dashboard-card section-card">
+    <h2>Department Approvals</h2>
+
+    {% if department_approvals %}
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Department</th>
+                    <th>Approval Status</th>
+                    <th>Remarks</th>
+                    <th>Last Updated</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for approval in department_approvals %}
+                <tr>
+                    <td>{{ approval.department_role|capitalize }}</td>
+                    <td>
+                        <span class="status-badge">
+                            {{ approval.status }}
+                        </span>
+                    </td>
+                    <td>{{ approval.remarks or '-' }}</td>
+                    <td>{{ approval.updated_at or '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p>No department approvals available.</p>
+    {% endif %}
+</div>
+
+<div class="dashboard-card final-status-card">
+    <h2>Final Hall Ticket Eligibility</h2>
+
+    {% if latest_application.status == 'Approved' %}
+        <h3 class="success-text">ALL CLEARANCES APPROVED</h3>
+        <p>All required subject and department approvals are complete.</p>
+    {% elif latest_application.status == 'Rejected' %}
+        <h3 class="danger-text">APPLICATION REJECTED</h3>
+        <p>Please contact the concerned department for details.</p>
+    {% else %}
+        <h3 class="pending-text">PENDING APPROVALS</h3>
+        <p>
+            Your final clearance is pending. Complete all required
+            Assignment, Journal, Practical, Accounts, Laboratory and HOD
+            approvals.
+        </p>
+    {% endif %}
+</div>
+
+{% else %}
+
+<div class="dashboard-card">
+    <h2>No Application Found</h2>
+    <p>You have not submitted your No-Dues application yet.</p>
+
+    <a href="{{ url_for('apply') }}" class="btn-primary">
+        Apply Now
+    </a>
+</div>
+
+{% endif %}
+
+{% endblock %}

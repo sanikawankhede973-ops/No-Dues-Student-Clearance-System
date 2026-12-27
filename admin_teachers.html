@@ -1,174 +1,190 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Manage Teachers | Zeal Polytechnic</title>
+{% extends "base.html" %}
+{% block title %}Manage Staff | Zeal Polytechnic{% endblock %}
 
-<style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: 'Segoe UI', Arial, sans-serif;
-}
+{% block content %}
 
-body {
-    background: #f3f5fb;
-    color: #263252;
-}
-
-.header {
-    background: linear-gradient(110deg, #243b7c, #6654b0);
-    color: white;
-    padding: 28px 40px;
-}
-
-.header h1 {
-    font-size: 25px;
-    margin-bottom: 7px;
-}
-
-.header p {
-    font-size: 13px;
-    color: #e0e3ff;
-}
-
-.main {
-    padding: 30px 40px;
-}
-
-.top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 22px;
-}
-
-.top h2 {
-    font-size: 20px;
-}
-
-.back {
-    background: #51449a;
-    color: white;
-    text-decoration: none;
-    padding: 11px 18px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 600;
-}
-
-.table-card {
-    background: white;
-    padding: 25px;
-    border-radius: 14px;
-    box-shadow: 0 5px 20px rgba(25,40,85,.05);
-    overflow-x: auto;
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 600px;
-}
-
-th {
-    background: #f6f7fc;
-    color: #596586;
-    text-align: left;
-    padding: 15px 12px;
-    font-size: 12px;
-}
-
-td {
-    padding: 16px 12px;
-    border-bottom: 1px solid #edf0f6;
-    font-size: 13px;
-    color: #4d5873;
-}
-
-.empty {
-    text-align: center;
-    padding: 30px;
-    color: #858da1;
-}
-
-footer {
-    text-align: center;
-    color: #9299aa;
-    font-size: 11px;
-    margin-top: 30px;
-}
-
-@media(max-width:600px) {
-    .main {
-        padding: 20px 12px;
-    }
-
-    .header {
-        padding: 22px;
-    }
-
-    .top {
-        gap: 12px;
-        flex-wrap: wrap;
-    }
-}
-</style>
-</head>
-
-<body>
-
-<header class="header">
-    <h1>Manage Teachers</h1>
-    <p>ZEAL POLYTECHNIC, PUNE · Teacher Records</p>
-</header>
-
-<main class="main">
-
-    <div class="top">
-        <h2>Registered Teachers</h2>
-        <a href="/admin" class="back">← Back to Dashboard</a>
+<div class="page-header">
+    <div>
+        <h1>Manage Teachers & Department Staff</h1>
+        <p class="subtitle">Add, edit and manage teacher and staff accounts.</p>
     </div>
+</div>
 
-    <section class="table-card">
+<!-- ADD STAFF -->
+<div class="dashboard-card section-card">
+    <h2>Add New Staff</h2>
 
-        {% if teachers %}
+    <form method="POST" action="{{ url_for('add_user') }}">
 
-        <table>
-            <thead>
-                <tr>
-                    <th>Teacher Name</th>
-                    <th>Department</th>
-                    <th>Username</th>
-                </tr>
-            </thead>
+        <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" name="name" required>
+        </div>
 
-            <tbody>
-                {% for teacher in teachers %}
-                <tr>
-                    <td><strong>{{ teacher.teacher_name }}</strong></td>
-                    <td>{{ teacher.department }}</td>
-                    <td>{{ teacher.username }}</td>
-                </tr>
+        <div class="form-group">
+            <label>Username</label>
+            <input type="text" name="username" required>
+        </div>
+
+        <div class="form-group">
+            <label>Password (Minimum 8 characters)</label>
+            <input type="password" name="password" minlength="8" required>
+        </div>
+
+        <div class="form-group">
+            <label>Role</label>
+            <select name="role" required>
+                <option value="teacher">Teacher</option>
+                <option value="accounts">Accounts</option>
+                <option value="laboratory">Laboratory</option>
+                <option value="hod">HOD</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Department</label>
+            <select name="department" required>
+                {% for department in departments %}
+                <option value="{{ department }}">{{ department }}</option>
                 {% endfor %}
-            </tbody>
-        </table>
+            </select>
+        </div>
 
-        {% else %}
+        <button type="submit" class="btn-primary">Add Staff</button>
+    </form>
+</div>
 
-        <div class="empty">No teacher records found.</div>
+<!-- STAFF LIST -->
+<div class="dashboard-card section-card">
+    <h2>Staff Members</h2>
 
-        {% endif %}
+    {% if staff %}
 
-    </section>
+    <form method="POST"
+          action="{{ url_for('bulk_delete_staff') }}"
+          id="bulkStaffForm"
+          onsubmit="return confirm('Delete selected staff? Staff with assignments will be deactivated instead.');">
 
-    <footer>
-        © 2026 ZEAL POLYTECHNIC, PUNE. All Rights Reserved.
-    </footer>
+        <div class="action-buttons" style="margin:15px 0;">
+            <button type="button" class="btn-small" onclick="selectAllStaff()">
+                Select All
+            </button>
 
-</main>
+            <button type="button" class="btn-small" onclick="clearStaffSelection()">
+                Clear Selection
+            </button>
 
-</body>
-</html>
+            <button type="submit" class="btn-small">
+                Delete Selected
+            </button>
+        </div>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Select</th>
+                        <th>Name</th>
+                        <th>Username</th>
+                        <th>Role</th>
+                        <th>Department</th>
+                        <th>Account Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for member in staff %}
+                    <tr>
+                        <td>
+                            <input type="checkbox"
+                                   name="staff_ids"
+                                   value="{{ member.id }}"
+                                   class="staff-checkbox">
+                        </td>
+
+                        <td>{{ member.name }}</td>
+                        <td>{{ member.username }}</td>
+                        <td>{{ member.role|capitalize }}</td>
+                        <td>{{ member.department or '-' }}</td>
+
+                        <td>
+                            {% if member.active %}
+                                <span class="success-text">Active</span>
+                            {% else %}
+                                <span class="danger-text">Inactive</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <div class="action-buttons">
+                                <a href="{{ url_for('edit_user', user_id=member.id) }}"
+                                   class="btn-small">Edit</a>
+
+                                <button type="submit"
+                                        form="delete-staff-{{ member.id }}"
+                                        class="btn-small"
+                                        onclick="return confirm('Delete this staff member?');">
+                                    Delete
+                                </button>
+
+                                <button type="submit"
+                                        form="toggle-staff-{{ member.id }}"
+                                        class="btn-small">
+                                    {% if member.active %}Deactivate{% else %}Activate{% endif %}
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </form>
+
+    <!-- INDIVIDUAL ACTION FORMS -->
+    {% for member in staff %}
+
+    <form id="delete-staff-{{ member.id }}"
+          method="POST"
+          action="{{ url_for('delete_staff', user_id=member.id) }}">
+    </form>
+
+    <form id="toggle-staff-{{ member.id }}"
+          method="POST"
+          action="{{ url_for('toggle_user', user_id=member.id) }}">
+    </form>
+
+    {% endfor %}
+
+    {% else %}
+        <div class="empty-state">
+            <h3>No Staff Members Found</h3>
+            <p>Add teachers and department staff to get started.</p>
+        </div>
+    {% endif %}
+</div>
+
+<div class="dashboard-card">
+    <h2>Department Roles</h2>
+    <p>Accounts</p>
+    <p>Laboratory</p>
+    <p>HOD</p>
+    <p>Teacher</p>
+</div>
+
+<script>
+function selectAllStaff() {
+    document.querySelectorAll(".staff-checkbox").forEach(function(box) {
+        box.checked = true;
+    });
+}
+
+function clearStaffSelection() {
+    document.querySelectorAll(".staff-checkbox").forEach(function(box) {
+        box.checked = false;
+    });
+}
+</script>
+
+{% endblock %}

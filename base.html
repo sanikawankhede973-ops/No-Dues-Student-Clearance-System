@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}No-Dues Clearance System{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="brand">
+        <div class="brand-logo">ZP</div>
+        <div>
+            <h2>ZEAL POLYTECHNIC</h2>
+            <small>No-Dues & Student Clearance System</small>
+        </div>
+    </div>
+
+    {% if session.get('user_id') %}
+    <nav class="nav-links">
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+
+        {% if session.get('role') == 'admin' %}
+            <a href="{{ url_for('admin_dashboard') }}">Admin</a>
+            <a href="{{ url_for('admin_profile') }}">My Profile</a>
+            <a href="{{ url_for('admin_students') }}">Students</a>
+            <a href="{{ url_for('admin_teachers') }}">Staff</a>
+            <a href="{{ url_for('admin_subjects') }}">Subjects</a>
+            <a href="{{ url_for('admin_assign_teacher') }}">Assign Teacher</a>
+            <a href="{{ url_for('archived_students') }}">Archived</a>
+        {% elif session.get('role') == 'teacher' %}
+            <a href="{{ url_for('teacher_dashboard') }}">My Subjects</a>
+        {% elif session.get('role') in ['accounts', 'laboratory', 'hod'] %}
+            <a href="{{ url_for('department_dashboard') }}">Approvals</a>
+        {% elif session.get('role') == 'student' %}
+            <a href="{{ url_for('apply') }}">Apply No-Dues</a>
+            <a href="{{ url_for('status') }}">My Status</a>
+            <a href="{{ url_for('student_profile') }}">My Profile</a>
+        {% endif %}
+
+        <a href="{{ url_for('logout') }}" class="logout-link">Logout</a>
+    </nav>
+    {% endif %}
+</header>
+
+<main class="main-container">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-container">
+                {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+
+</main>
+
+<footer class="footer">
+    <p>ZEAL POLYTECHNIC, Pune</p>
+    <small>Student No-Dues and Clearance Automation System</small>
+</footer>
+
+</body>
+</html>

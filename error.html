@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Error | No-Dues System{% endblock %}
+
+{% block content %}
+
+<div class="card" style="max-width:600px;margin:50px auto;text-align:center;">
+
+    <h1>Something Went Wrong!</h1>
+
+    <p>{{ message or "An unexpected error occurred." }}</p>
+
+    <a href="{{ url_for('dashboard') }}">
+        <button type="button">Go to Dashboard</button>
+    </a>
+
+    <p style="margin-top:20px;">
+        If the problem continues, contact the system administrator.
+    </p>
+
+</div>
+
+{% endblock %}
