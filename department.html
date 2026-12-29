@@ -1,92 +1,118 @@
 {% extends "base.html" %}
+
+{% block title %}Department Approval Panel{% endblock %}
+
 {% block content %}
 
-<div class="container">
-    <div class="page-header">
-        <h2>
-            {% if user.role == "accounts" %}
-                Accounts Panel
-            {% elif user.role == "laboratory" %}
-                Laboratory Panel
-            {% elif user.role == "hod" %}
-                HOD Approval Panel
-            {% else %}
-                Department Panel
-            {% endif %}
-        </h2>
-        <p>Welcome, {{ user.name }}</p>
-    </div>
-
-    <div class="card">
-        <h3>Student No-Dues Applications</h3>
-
-        {% if approvals %}
-        <div class="table-responsive">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Student</th>
-                        <th>Enrollment</th>
-                        <th>Department</th>
-                        <th>Semester</th>
-                        <th>Status</th>
-                        <th>Remarks</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                {% for approval in approvals %}
-                    <tr>
-                        <td>{{ approval.application.student.name }}</td>
-                        <td>{{ approval.application.student.enrollment }}</td>
-                        <td>{{ approval.application.student.department }}</td>
-                        <td>{{ approval.application.student.semester }}</td>
-                        <td>{{ approval.status }}</td>
-
-                        <td>
-                            {{ approval.remarks or "No remarks" }}
-                        </td>
-
-                        <td>
-                            <form method="POST"
-                            action="{{ url_for('update_department_approval', approval_id=approval.id) }}">
-
-                                <select name="status" required>
-                                    <option value="Pending"
-                                    {% if approval.status == "Pending" %}selected{% endif %}>
-                                        Pending
-                                    </option>
-
-                                    <option value="Approved">
-                                        Approved
-                                    </option>
-
-                                    <option value="Rejected">
-                                        Rejected
-                                    </option>
-                                </select>
-
-                                <input type="text"
-                                name="remarks"
-                                placeholder="Enter remarks"
-                                value="{{ approval.remarks or '' }}">
-
-                                <button type="submit" class="btn-primary">
-                                    Update Status
-                                </button>
-                            </form>
-                        </td>
-                    </tr>
-                {% endfor %}
-                </tbody>
-            </table>
-        </div>
-
+<div class="page-header">
+    <h2>
+        {% if user.role == "accounts" %}
+            Accounts Approval Panel
+        {% elif user.role == "laboratory" %}
+            Laboratory Approval Panel
+        {% elif user.role == "hod" %}
+            HOD Final Approval Panel
         {% else %}
-            <p>No student applications available.</p>
+            Department Panel
         {% endif %}
+    </h2>
+    <p>Welcome, {{ user.name }} | Manage student clearance applications</p>
+</div>
+
+<div class="card">
+    <h3>Student No-Dues Applications</h3>
+
+    {% if approvals %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Student Details</th>
+                    <th>Enrollment</th>
+                    <th>Department</th>
+                    <th>Semester</th>
+                    <th>Current Status</th>
+                    <th>Remarks</th>
+                    <th>Update Approval</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for approval in approvals %}
+                <tr>
+                    <td>
+                        <strong>{{ approval.application.student.name }}</strong>
+                    </td>
+
+                    <td>
+                        {{ approval.application.student.enrollment }}
+                    </td>
+
+                    <td>
+                        {{ approval.application.student.department }}
+                    </td>
+
+                    <td>
+                        {{ approval.application.student.semester }}
+                    </td>
+
+                    <td>
+                        {% if approval.status == "Approved" %}
+                            <span class="status-approved">Approved</span>
+                        {% elif approval.status == "Rejected" %}
+                            <span class="status-rejected">Rejected</span>
+                        {% else %}
+                            <span class="status-pending">Pending</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {{ approval.remarks or "No remarks" }}
+                    </td>
+
+                    <td>
+                        <form method="POST"
+                              action="{{ url_for('update_department_approval', approval_id=approval.id) }}">
+
+                            <select name="status" required>
+                                <option value="Pending"
+                                    {% if approval.status == "Pending" %}selected{% endif %}>
+                                    Pending
+                                </option>
+
+                                <option value="Approved"
+                                    {% if approval.status == "Approved" %}selected{% endif %}>
+                                    Approved
+                                </option>
+
+                                <option value="Rejected"
+                                    {% if approval.status == "Rejected" %}selected{% endif %}>
+                                    Rejected
+                                </option>
+                            </select>
+
+                            <input type="text"
+                                   name="remarks"
+                                   placeholder="Enter remarks"
+                                   value="{{ approval.remarks or '' }}">
+
+                            <button type="submit" class="btn-primary">
+                                Update Status
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
+
+    {% else %}
+        <div style="text-align:center; padding:35px 10px;">
+            <h3>No Applications Available</h3>
+            <p>There are currently no pending applications for your department.</p>
+        </div>
+    {% endif %}
 </div>
 
 {% endblock %}

@@ -925,7 +925,14 @@ def admin_applications():
         query = query.filter(User.department == department)
 
     if semester:
-        query = query.filter(User.semester == semester)
+        try:
+            semester_number = int(semester)
+            if semester_number not in range(1, 7):
+                semester_number = 0
+        except (ValueError, TypeError):
+            semester_number = 0
+
+        query = query.filter(User.semester == semester_number)
 
     if status:
         query = query.filter(Application.status == status)
@@ -1057,34 +1064,6 @@ def add_user():
         return redirect(url_for("admin_teachers"))
 
     if department not in DEPARTMENTS or len(password) < 8:
-        flash("Select a valid department and use an 8-character password.", "error")
-        return redirect(url_for("admin_teachers"))
-
-    if User.query.filter_by(username=username).first():
-        flash("Username already exists.", "error")
-        return redirect(url_for("admin_teachers"))
-
-    member = User(
-        name=name,
-        username=username,
-        role=role,
-        department=department,
-        active=True,
-        archived=False
-    )
-
-    member.set_password(password)
-    db.session.add(member)
-    db.session.commit()
-
-    flash("Staff account created successfully.", "success")
-    return redirect(url_for("admin_teachers"))
-
-    if role not in STAFF_ROLES:
-        flash("Invalid staff role.", "error")
-        return redirect(url_for("admin_teachers"))
-
-    if department not in DEPARTMENTS or len(password) < 8:
         flash(
             "Select a valid department and use an 8-character password.",
             "error"
@@ -1105,14 +1084,11 @@ def add_user():
     )
 
     member.set_password(password)
-
     db.session.add(member)
     db.session.commit()
 
     flash("Staff account created successfully.", "success")
     return redirect(url_for("admin_teachers"))
-
-
 
 @app.route(
     "/admin/user/edit/<int:user_id>",
@@ -1303,8 +1279,13 @@ def bulk_delete_students():
     archived = 0
 
     for student_id in selected_ids:
+        try:
+            student_id = int(student_id)
+        except (ValueError, TypeError):
+            continue
+
         student = User.query.filter_by(
-            id=int(student_id),
+            id=student_id,
             role="student"
         ).first()
 
@@ -1329,6 +1310,7 @@ def bulk_delete_students():
         f"{deleted} students deleted and {archived} students archived.",
         "success"
     )
+
     return redirect(url_for("admin_students"))
 
 @app.route("/admin/archived")
@@ -1543,18 +1525,35 @@ def student_profile():
     student = current_user()
 
     if request.method == "POST":
-        student.name = request.form.get("name", "").strip()
-        student.username = request.form.get("username", "").strip()
-
+        new_name = request.form.get("name", "").strip()
+        new_username = request.form.get("username", "").strip()
         new_password = request.form.get("password", "").strip()
 
+        if not new_name or not new_username:
+            flash("Name and username are required.", "danger")
+            return redirect(url_for("student_profile"))
+
+        existing = User.query.filter(
+            User.username == new_username,
+            User.id != student.id
+        ).first()
+
+        if existing:
+            flash("Username already exists. Please choose another.", "danger")
+            return redirect(url_for("student_profile"))
+
+        if new_password and len(new_password) < 8:
+            flash("Password must contain at least 8 characters.", "danger")
+            return redirect(url_for("student_profile"))
+
+        student.name = new_name
+        student.username = new_username
+
         if new_password:
-            if len(new_password) < 8:
-                flash("Password must contain at least 8 characters.", "danger")
-                return redirect(url_for("student_profile"))
             student.set_password(new_password)
 
         db.session.commit()
+
         flash("Profile updated successfully.", "success")
         return redirect(url_for("student_profile"))
 
