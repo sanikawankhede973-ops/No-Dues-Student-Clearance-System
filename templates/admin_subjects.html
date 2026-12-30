@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Manage Subjects | Zeal Polytechnic{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Manage Subjects</h1>
+        <p class="subtitle">Add and manage subjects according to department, semester and division.</p>
+    </div>
+</div>
+
+<div class="dashboard-card section-card">
+    <h2>Add New Subject</h2>
+
+    <form method="POST" action="{{ url_for('admin_subjects') }}">
+
+        <div class="form-group">
+            <label>Subject Name</label>
+            <input type="text" name="name"
+                   placeholder="Enter subject name" required>
+        </div>
+
+        <div class="form-group">
+            <label>Subject Code</label>
+            <input type="text" name="code"
+                   placeholder="Enter subject code" required>
+        </div>
+
+        <div class="form-group">
+            <label>Department</label>
+            <select name="department" required>
+                <option value="">Select Department</option>
+                {% for department in departments %}
+                <option value="{{ department }}">{{ department }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Semester</label>
+            <select name="semester" required>
+                <option value="">Select Semester</option>
+                {% for sem in range(1, 7) %}
+                <option value="{{ sem }}">Semester {{ sem }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Division</label>
+            <select name="division" required>
+                <option value="">Select Division</option>
+                {% for division in divisions %}
+                <option value="{{ division }}">{{ division }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="btn-primary">
+            Add Subject
+        </button>
+    </form>
+</div>
+
+<div class="dashboard-card section-card">
+    <h2>All Subjects</h2>
+
+    {% if subjects %}
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Subject Name</th>
+                    <th>Subject Code</th>
+                    <th>Department</th>
+                    <th>Semester</th>
+                    <th>Division</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for subject in subjects %}
+                <tr>
+                    <td>{{ subject.name }}</td>
+                    <td>{{ subject.code }}</td>
+                    <td>{{ subject.department }}</td>
+                    <td>{{ subject.semester }}</td>
+                    <td>{{ subject.division }}</td>
+                    <td>
+                        {% if subject.active %}
+                            <span class="success-text">Active</span>
+                        {% else %}
+                            <span class="danger-text">Inactive</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>No Subjects Added</h3>
+            <p>Add subjects using the form above.</p>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}

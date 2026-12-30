@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Teacher Dashboard | Zeal Polytechnic{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Teacher Dashboard</h1>
+        <p class="subtitle">Manage your assigned subjects and student clearances.</p>
+    </div>
+</div>
+
+<div class="dashboard-card">
+    <h2>Welcome, {{ user.name }}</h2>
+    <p><strong>Department:</strong> {{ user.department }}</p>
+</div>
+
+<div class="dashboard-card section-card">
+    <h2>My Assigned Subjects</h2>
+
+    {% if assignments %}
+        {% for assignment in assignments %}
+        <div class="subject-card">
+
+            <h3>{{ assignment.subject.name }}</h3>
+
+            <div class="info-list">
+                <p><strong>Subject Code:</strong> {{ assignment.subject.code }}</p>
+                <p><strong>Department:</strong> {{ assignment.subject.department }}</p>
+                <p><strong>Semester:</strong> {{ assignment.semester }}</p>
+                <p><strong>Division:</strong> {{ assignment.division }}</p>
+            </div>
+
+            <h3>Student Clearances</h3>
+
+            {% set ns = namespace(found=false) %}
+
+            {% for clearance in clearances %}
+                {% if clearance.subject_id == assignment.subject_id
+                      and clearance.subject.department == assignment.department
+                      and clearance.subject.semester == assignment.semester
+                      and clearance.subject.division == assignment.division %}
+
+                    {% set ns.found = true %}
+
+                    <div class="dashboard-card">
+                        <p><strong>Student:</strong> {{ clearance.application.student.name }}</p>
+                        <p><strong>Enrollment:</strong> {{ clearance.application.student.enrollment }}</p>
+
+                        <form method="POST"
+                              action="{{ url_for('update_clearance', clearance_id=clearance.id) }}">
+
+                            <div class="form-group">
+                                <label>Assignment Status</label>
+                                <select name="assignment_status" required>
+                                    <option value="Pending" {% if clearance.assignment_status == 'Pending' %}selected{% endif %}>Pending</option>
+                                    <option value="Approved" {% if clearance.assignment_status == 'Approved' %}selected{% endif %}>Approved</option>
+                                    <option value="Rejected" {% if clearance.assignment_status == 'Rejected' %}selected{% endif %}>Rejected</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Journal Status</label>
+                                <select name="journal_status" required>
+                                    <option value="Pending" {% if clearance.journal_status == 'Pending' %}selected{% endif %}>Pending</option>
+                                    <option value="Approved" {% if clearance.journal_status == 'Approved' %}selected{% endif %}>Approved</option>
+                                    <option value="Rejected" {% if clearance.journal_status == 'Rejected' %}selected{% endif %}>Rejected</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Practical Status</label>
+                                <select name="practical_status" required>
+                                    <option value="Pending" {% if clearance.practical_status == 'Pending' %}selected{% endif %}>Pending</option>
+                                    <option value="Approved" {% if clearance.practical_status == 'Approved' %}selected{% endif %}>Approved</option>
+                                    <option value="Rejected" {% if clearance.practical_status == 'Rejected' %}selected{% endif %}>Rejected</option>
+                                </select>
+                            </div>
+
+                            <p><strong>Teacher Final Status:</strong> {{ clearance.teacher_status }}</p>
+
+                            <button type="submit" class="btn-primary">
+                                Update Clearance
+                            </button>
+                        </form>
+                    </div>
+                {% endif %}
+            {% endfor %}
+
+            {% if not ns.found %}
+                <p class="empty-state">
+                    No student applications for this subject yet.
+                </p>
+            {% endif %}
+
+        </div>
+        {% endfor %}
+
+    {% else %}
+        <div class="empty-state">
+            <h3>No Assigned Subjects</h3>
+            <p>Admin has not assigned any subjects to you yet.</p>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}

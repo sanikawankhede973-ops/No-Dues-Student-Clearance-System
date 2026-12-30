@@ -1,73 +1,108 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Dashboard | Zeal Polytechnic</title>
-    <link rel="stylesheet"
-    href="{{ url_for('static', filename='style.css') }}">
-</head>
+{% extends "base.html" %}
+{% block content %}
 
-<body>
+<div class="container">
 
-<div class="dashboard">
+    <h2>Student Dashboard</h2>
 
-    <header class="topbar">
-        <div>
-            <h2>🎓 ZEAL POLYTECHNIC, PUNE</h2>
-            <p>No-Dues and Student Clearance Automation System</p>
-        </div>
+    <div class="card">
+        <h3>Student Information</h3>
+        <p><b>Name:</b> {{ user.name }}</p>
+        <p><b>Enrollment:</b> {{ user.enrollment }}</p>
+        <p><b>Department:</b> {{ user.department }}</p>
+        <p><b>Year:</b> {{ user.year }}</p>
+        <p><b>Semester:</b> {{ user.semester }}</p>
+        <p><b>Division:</b> {{ user.division }}</p>
+    </div>
 
-        <a href="/">Logout</a>
-    </header>
+    <div class="card">
+        <h3>No-Dues Application</h3>
 
-    <main class="dashboard-content">
-
-        <h1>Welcome, {{ username }}!</h1>
-
-        <p class="welcome-text">
-            Welcome to your {{ role|upper }} Dashboard.
-            Manage your No-Dues Clearance activities here.
-        </p>
-
-        <div class="dashboard-cards">
-
-            <div class="dash-card">
-                <h3>📝</h3>
-                <h2>Apply for No-Dues</h2>
-                <p>Submit your No-Dues clearance application online.</p>
-                <a href="/apply" class="card-button">Apply Now</a>
-            </div>
-
-            <div class="dash-card">
-                <h3>📋</h3>
-                <h2>Application Status</h2>
-                <p>Check the current status of your application.</p>
-                <a href="/status" class="card-button">View Status</a>
-            </div>
-
-            <div class="dash-card">
-                <h3>👤</h3>
-                <h2>My Profile</h2>
-                <p>View your student account information.</p>
-                <a href="/profile" class="card-button">View Profile</a>
-            </div>
-
-        </div>
-
-        <div class="notice">
-            <h3>📢 Important Notice</h3>
-            <p>
-                Please complete all department clearances
-                before final HOD approval.
+        {% if latest_application %}
+            <p><b>Application Status:</b>
+                {{ latest_application.status }}
             </p>
-        </div>
+            <a href="{{ url_for('status') }}" class="btn-primary">
+                View Application Status
+            </a>
+        {% else %}
+            <p>You have not applied for No-Dues yet.</p>
+            <a href="{{ url_for('apply') }}" class="btn-primary">
+                Apply for No-Dues
+            </a>
+        {% endif %}
+    </div>
 
-    </main>
+    <div class="card">
+        <h3>Subject Clearance</h3>
 
-    <footer>
-        © 2026 ZEAL POLYTECHNIC, PUNE
-    </footer>
+        {% if subject_clearances %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Assignment</th>
+                    <th>Journal</th>
+                    <th>Practical</th>
+                    <th>Teacher Status</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for item in subject_clearances %}
+                <tr>
+                    <td>{{ item.subject.name }}</td>
+                    <td>{{ item.assignment_status }}</td>
+                    <td>{{ item.journal_status }}</td>
+                    <td>{{ item.practical_status }}</td>
+                    <td>{{ item.teacher_status }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            <p>No subject clearance records available.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h3>Department Clearance</h3>
+
+        {% if department_approvals %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Department</th>
+                    <th>Status</th>
+                    <th>Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for approval in department_approvals %}
+                <tr>
+                    <td>{{ approval.department_role|title }}</td>
+                    <td>{{ approval.status }}</td>
+                    <td>{{ approval.remarks or "No remarks" }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            <p>Department approval details will appear after applying.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h3>Hall Ticket Eligibility</h3>
+
+        {% if latest_application and latest_application.status == "Approved" %}
+            <h2 style="color:green;">ELIGIBLE</h2>
+            <p>All required subject and department clearances are approved.</p>
+        {% else %}
+            <h2 style="color:red;">NOT ELIGIBLE</h2>
+            <p>Your Hall Ticket will be eligible only after all required approvals are completed.</p>
+        {% endif %}
+    </div>
 
 </div>
 
-</body>
-</html>
+{% endblock %}

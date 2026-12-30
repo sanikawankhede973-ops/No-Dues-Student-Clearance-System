@@ -1,46 +1,77 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Student Login - Zeal Polytechnic</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
+{% extends "base.html" %}
 
-<div class="login-container">
-    <h2>ZEAL POLYTECHNIC, PUNE</h2>
-    <p class="subtitle">No-Dues & Student Clearance System</p>
+{% block title %}Login | Zeal Polytechnic{% endblock %}
 
-    <form method="POST" action="/login">
+{% block content %}
 
-        <div class="input-group">
-            <label>Select Role</label>
-            <select name="role" required>
-                <option value="">Select Your Role</option>
-                <option value="student">Student</option>
-                <option value="admin">Admin</option>
-                <option value="library">Library</option>
-                <option value="accounts">Accounts</option>
-                <option value="lab">Laboratory</option>
-                <option value="hod">HOD</option>
-            </select>
+<div class="auth-wrapper">
+    <div class="auth-card">
+
+        <div class="auth-logo">ZP</div>
+
+        <h1>Welcome Back!</h1>
+        <p class="subtitle">
+            Login to No-Dues Clearance System
+        </p>
+
+        <form method="POST" action="{{ url_for('login') }}">
+
+            <div class="form-group">
+                <label>Username</label>
+                <input
+                    type="text"
+                    name="username"
+                    placeholder="Enter your username"
+                    required
+                    autocomplete="username"
+                >
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    required
+                    autocomplete="current-password"
+                >
+            </div>
+
+            <button type="submit" class="btn-primary">
+                Login
+            </button>
+
+        </form>
+
+        <div class="auth-footer">
+            <p>New Student?</p>
+            <a href="{{ url_for('register') }}">
+                Create Student Account
+            </a>
         </div>
 
-        <div class="input-group">
-            <label>Username</label>
-            <input type="text" name="username" placeholder="Enter Username" required>
+        <div class="project-team">
+            <h3>PROJECT DEVELOPED BY</h3>
+
+            <p>Rutuja Khade</p>
+            <p>Sanika Wankhede</p>
+            <p>Rajshree Bhalshankar</p>
+            <p>Payal Markande</p>
+
+            <div class="guide-details">
+                <span>Under the Guidance of</span>
+                <h4>Prof. Sampda More</h4>
+            </div>
+
+            <div class="department-details">
+                Department of Computer Engineering
+                <br>
+                ZEAL POLYTECHNIC, PUNE
+            </div>
         </div>
 
-        <div class="input-group">
-            <label>Password</label>
-            <input type="password" name="password" placeholder="Enter Password" required>
-        </div>
-
-        <button type="submit">Login</button>
-
-    </form>
-
-    <p class="footer">© ZEAL POLYTECHNIC, PUNE</p>
+    </div>
 </div>
 
-</body>
-</html>
+{% endblock %}

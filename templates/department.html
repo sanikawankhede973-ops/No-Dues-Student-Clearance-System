@@ -1,93 +1,118 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Department Dashboard | Zeal Polytechnic</title>
-    <link rel="stylesheet"
-    href="{{ url_for('static', filename='style.css') }}">
-</head>
+{% extends "base.html" %}
 
-<body>
+{% block title %}Department Approval Panel{% endblock %}
 
-<div class="dashboard">
+{% block content %}
 
-    <header class="topbar">
-        <div>
-            <h2>🎓 ZEAL POLYTECHNIC, PUNE</h2>
-            <p>No-Dues and Student Clearance Automation System</p>
-        </div>
-        <a href="/">Logout</a>
-    </header>
-
-    <main class="dashboard-content">
-
-        <h1>{{ role|upper }} Dashboard</h1>
-
-        <p class="welcome-text">
-            Welcome! Check and verify student clearance applications.
-        </p>
-
-        <div class="dashboard-cards">
-
-            <div class="dash-card">
-                <h3>📋</h3>
-                <h2>Total Applications</h2>
-                <p>{{ applications|length }} applications received.</p>
-            </div>
-
-            <div class="dash-card">
-                <h3>⏳</h3>
-                <h2>Pending Applications</h2>
-                <p>{{ pending }} applications waiting for verification.</p>
-            </div>
-
-            <div class="dash-card">
-                <h3>✅</h3>
-                <h2>Approved Applications</h2>
-                <p>{{ approved }} applications approved.</p>
-            </div>
-
-        </div>
-
-        <br>
-
-        <div class="dash-card">
-            <h2>Student Applications</h2>
-
-            {% if applications %}
-
-            <div style="overflow-x:auto;">
-                <table width="100%" cellpadding="12">
-                    <tr style="background:#e0edff;">
-                        <th>Student Name</th>
-                        <th>Enrollment</th>
-                        <th>Department</th>
-                        <th>Status</th>
-                    </tr>
-
-                    {% for app in applications %}
-                    <tr>
-                        <td>{{ app.name }}</td>
-                        <td>{{ app.enrollment }}</td>
-                        <td>{{ app.department }}</td>
-                        <td>{{ app.status }}</td>
-                    </tr>
-                    {% endfor %}
-                </table>
-            </div>
-
-            {% else %}
-            <p>No applications available.</p>
-            {% endif %}
-
-        </div>
-
-    </main>
-
-    <footer>
-        © 2026 ZEAL POLYTECHNIC, PUNE
-    </footer>
-
+<div class="page-header">
+    <h2>
+        {% if user.role == "accounts" %}
+            Accounts Approval Panel
+        {% elif user.role == "laboratory" %}
+            Laboratory Approval Panel
+        {% elif user.role == "hod" %}
+            HOD Final Approval Panel
+        {% else %}
+            Department Panel
+        {% endif %}
+    </h2>
+    <p>Welcome, {{ user.name }} | Manage student clearance applications</p>
 </div>
 
-</body>
-</html>
+<div class="card">
+    <h3>Student No-Dues Applications</h3>
+
+    {% if approvals %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Student Details</th>
+                    <th>Enrollment</th>
+                    <th>Department</th>
+                    <th>Semester</th>
+                    <th>Current Status</th>
+                    <th>Remarks</th>
+                    <th>Update Approval</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for approval in approvals %}
+                <tr>
+                    <td>
+                        <strong>{{ approval.application.student.name }}</strong>
+                    </td>
+
+                    <td>
+                        {{ approval.application.student.enrollment }}
+                    </td>
+
+                    <td>
+                        {{ approval.application.student.department }}
+                    </td>
+
+                    <td>
+                        {{ approval.application.student.semester }}
+                    </td>
+
+                    <td>
+                        {% if approval.status == "Approved" %}
+                            <span class="status-approved">Approved</span>
+                        {% elif approval.status == "Rejected" %}
+                            <span class="status-rejected">Rejected</span>
+                        {% else %}
+                            <span class="status-pending">Pending</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {{ approval.remarks or "No remarks" }}
+                    </td>
+
+                    <td>
+                        <form method="POST"
+                              action="{{ url_for('update_department_approval', approval_id=approval.id) }}">
+
+                            <select name="status" required>
+                                <option value="Pending"
+                                    {% if approval.status == "Pending" %}selected{% endif %}>
+                                    Pending
+                                </option>
+
+                                <option value="Approved"
+                                    {% if approval.status == "Approved" %}selected{% endif %}>
+                                    Approved
+                                </option>
+
+                                <option value="Rejected"
+                                    {% if approval.status == "Rejected" %}selected{% endif %}>
+                                    Rejected
+                                </option>
+                            </select>
+
+                            <input type="text"
+                                   name="remarks"
+                                   placeholder="Enter remarks"
+                                   value="{{ approval.remarks or '' }}">
+
+                            <button type="submit" class="btn-primary">
+                                Update Status
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+        <div style="text-align:center; padding:35px 10px;">
+            <h3>No Applications Available</h3>
+            <p>There are currently no pending applications for your department.</p>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}

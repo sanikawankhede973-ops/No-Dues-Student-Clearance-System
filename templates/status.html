@@ -1,73 +1,133 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Application Status | Zeal Polytechnic</title>
-    <link rel="stylesheet"
-    href="{{ url_for('static', filename='style.css') }}">
-</head>
+{% extends "base.html" %}
+{% block title %}My Clearance Status | Zeal Polytechnic{% endblock %}
 
-<body>
+{% block content %}
 
-<div class="dashboard">
-
-    <header class="topbar">
-        <div>
-            <h2>🎓 ZEAL POLYTECHNIC, PUNE</h2>
-            <p>No-Dues and Student Clearance Automation System</p>
-        </div>
-        <a href="/">Logout</a>
-    </header>
-
-    <main class="dashboard-content">
-
-        <h1>Application Status</h1>
-
-        <p class="welcome-text">
-            Track your No-Dues clearance application.
-        </p>
-
-        {% if applications %}
-
-        {% for app in applications %}
-
-        <div class="dash-card">
-
-            <h2>Application Details</h2>
-
-            <p><b>Student Name:</b> {{ app.name }}</p>
-
-            <p><b>Enrollment Number:</b> {{ app.enrollment }}</p>
-
-            <p><b>Department:</b> {{ app.department }}</p>
-
-            <p><b>Academic Year:</b> {{ app.year }}</p>
-
-            <p><b>Application Status:</b>
-                <span class="status-pending">
-                    {{ app.status }}
-                </span>
-            </p>
-
-        </div>
-
-        {% endfor %}
-
-        {% else %}
-
-        <div class="dash-card">
-            <h2>No Application Found</h2>
-            <p>You have not submitted any application yet.</p>
-            <a href="/apply" class="card-button">Apply Now</a>
-        </div>
-
-        {% endif %}
-
-        <br>
-        <a href="/" class="card-button">Back to Login</a>
-
-    </main>
-
+<div class="page-header">
+    <div>
+        <h1>My Clearance Status</h1>
+        <p class="subtitle">Track your No-Dues application and approvals.</p>
+    </div>
 </div>
 
-</body>
-</html>
+{% if latest_application %}
+
+<div class="dashboard-card">
+    <h2>Application Information</h2>
+
+    <p><strong>Application ID:</strong> {{ latest_application.id }}</p>
+    <p><strong>Applied On:</strong> {{ latest_application.applied_at }}</p>
+    <p><strong>Current Status:</strong>
+        <span class="status-badge">{{ latest_application.status }}</span>
+    </p>
+</div>
+
+<div class="dashboard-card section-card">
+    <h2>Subject-wise Clearance</h2>
+
+    {% if subject_clearances %}
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Subject Code</th>
+                    <th>Assignment</th>
+                    <th>Journal</th>
+                    <th>Practical</th>
+                    <th>Final Teacher Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for clearance in subject_clearances %}
+                <tr>
+                    <td>{{ clearance.subject.name }}</td>
+                    <td>{{ clearance.subject.code }}</td>
+                    <td>{{ clearance.assignment_status }}</td>
+                    <td>{{ clearance.journal_status }}</td>
+                    <td>{{ clearance.practical_status }}</td>
+                    <td>
+                        <span class="status-badge">
+                            {{ clearance.teacher_status }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p>No subject clearance records found.</p>
+    {% endif %}
+</div>
+
+<div class="dashboard-card section-card">
+    <h2>Department Approvals</h2>
+
+    {% if department_approvals %}
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Department</th>
+                    <th>Approval Status</th>
+                    <th>Remarks</th>
+                    <th>Last Updated</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for approval in department_approvals %}
+                <tr>
+                    <td>{{ approval.department_role|capitalize }}</td>
+                    <td>
+                        <span class="status-badge">
+                            {{ approval.status }}
+                        </span>
+                    </td>
+                    <td>{{ approval.remarks or '-' }}</td>
+                    <td>{{ approval.updated_at or '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p>No department approvals available.</p>
+    {% endif %}
+</div>
+
+<div class="dashboard-card final-status-card">
+    <h2>Final Hall Ticket Eligibility</h2>
+
+    {% if latest_application.status == 'Approved' %}
+        <h3 class="success-text">ALL CLEARANCES APPROVED</h3>
+        <p>All required subject and department approvals are complete.</p>
+    {% elif latest_application.status == 'Rejected' %}
+        <h3 class="danger-text">APPLICATION REJECTED</h3>
+        <p>Please contact the concerned department for details.</p>
+    {% else %}
+        <h3 class="pending-text">PENDING APPROVALS</h3>
+        <p>
+            Your final clearance is pending. Complete all required
+            Assignment, Journal, Practical, Accounts, Laboratory and HOD
+            approvals.
+        </p>
+    {% endif %}
+</div>
+
+{% else %}
+
+<div class="dashboard-card">
+    <h2>No Application Found</h2>
+    <p>You have not submitted your No-Dues application yet.</p>
+
+    <a href="{{ url_for('apply') }}" class="btn-primary">
+        Apply Now
+    </a>
+</div>
+
+{% endif %}
+
+{% endblock %}

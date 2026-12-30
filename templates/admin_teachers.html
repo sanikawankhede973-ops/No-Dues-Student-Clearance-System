@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% block title %}Manage Staff | Zeal Polytechnic{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Manage Teachers & Department Staff</h1>
+        <p class="subtitle">Add, edit and manage teacher and staff accounts.</p>
+    </div>
+</div>
+
+<!-- ADD STAFF -->
+<div class="dashboard-card section-card">
+    <h2>Add New Staff</h2>
+
+    <form method="POST" action="{{ url_for('add_user') }}">
+
+        <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" name="name" required>
+        </div>
+
+        <div class="form-group">
+            <label>Username</label>
+            <input type="text" name="username" required>
+        </div>
+
+        <div class="form-group">
+            <label>Password (Minimum 8 characters)</label>
+            <input type="password" name="password" minlength="8" required>
+        </div>
+
+        <div class="form-group">
+            <label>Role</label>
+            <select name="role" required>
+                <option value="teacher">Teacher</option>
+                <option value="accounts">Accounts</option>
+                <option value="laboratory">Laboratory</option>
+                <option value="hod">HOD</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Department</label>
+            <select name="department" required>
+                {% for department in departments %}
+                <option value="{{ department }}">{{ department }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="btn-primary">Add Staff</button>
+    </form>
+</div>
+
+<!-- STAFF LIST -->
+<div class="dashboard-card section-card">
+    <h2>Staff Members</h2>
+
+    {% if staff %}
+
+    <form method="POST"
+          action="{{ url_for('bulk_delete_staff') }}"
+          id="bulkStaffForm"
+          onsubmit="return confirm('Delete selected staff? Staff with assignments will be deactivated instead.');">
+
+        <div class="action-buttons" style="margin:15px 0;">
+            <button type="button" class="btn-small" onclick="selectAllStaff()">
+                Select All
+            </button>
+
+            <button type="button" class="btn-small" onclick="clearStaffSelection()">
+                Clear Selection
+            </button>
+
+            <button type="submit" class="btn-small">
+                Delete Selected
+            </button>
+        </div>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Select</th>
+                        <th>Name</th>
+                        <th>Username</th>
+                        <th>Role</th>
+                        <th>Department</th>
+                        <th>Account Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for member in staff %}
+                    <tr>
+                        <td>
+                            <input type="checkbox"
+                                   name="staff_ids"
+                                   value="{{ member.id }}"
+                                   class="staff-checkbox">
+                        </td>
+
+                        <td>{{ member.name }}</td>
+                        <td>{{ member.username }}</td>
+                        <td>{{ member.role|capitalize }}</td>
+                        <td>{{ member.department or '-' }}</td>
+
+                        <td>
+                            {% if member.active %}
+                                <span class="success-text">Active</span>
+                            {% else %}
+                                <span class="danger-text">Inactive</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <div class="action-buttons">
+                                <a href="{{ url_for('edit_user', user_id=member.id) }}"
+                                   class="btn-small">Edit</a>
+
+                                <button type="submit"
+                                        form="delete-staff-{{ member.id }}"
+                                        class="btn-small"
+                                        onclick="return confirm('Delete this staff member?');">
+                                    Delete
+                                </button>
+
+                                <button type="submit"
+                                        form="toggle-staff-{{ member.id }}"
+                                        class="btn-small">
+                                    {% if member.active %}Deactivate{% else %}Activate{% endif %}
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </form>
+
+    <!-- INDIVIDUAL ACTION FORMS -->
+    {% for member in staff %}
+
+    <form id="delete-staff-{{ member.id }}"
+          method="POST"
+          action="{{ url_for('delete_staff', user_id=member.id) }}">
+    </form>
+
+    <form id="toggle-staff-{{ member.id }}"
+          method="POST"
+          action="{{ url_for('toggle_user', user_id=member.id) }}">
+    </form>
+
+    {% endfor %}
+
+    {% else %}
+        <div class="empty-state">
+            <h3>No Staff Members Found</h3>
+            <p>Add teachers and department staff to get started.</p>
+        </div>
+    {% endif %}
+</div>
+
+<div class="dashboard-card">
+    <h2>Department Roles</h2>
+    <p>Accounts</p>
+    <p>Laboratory</p>
+    <p>HOD</p>
+    <p>Teacher</p>
+</div>
+
+<script>
+function selectAllStaff() {
+    document.querySelectorAll(".staff-checkbox").forEach(function(box) {
+        box.checked = true;
+    });
+}
+
+function clearStaffSelection() {
+    document.querySelectorAll(".staff-checkbox").forEach(function(box) {
+        box.checked = false;
+    });
+}
+</script>
+
+{% endblock %}

@@ -1,96 +1,94 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Admin Dashboard | Zeal Polytechnic</title>
-    <link rel="stylesheet"
-    href="{{ url_for('static', filename='style.css') }}">
-</head>
+{% extends "base.html" %}
+{% block content %}
 
-<body>
+<div class="container">
 
-<div class="dashboard">
+    <h2>Admin Dashboard</h2>
+    <p>Welcome, {{ user.name }}</p>
 
-    <header class="topbar">
-        <div>
-            <h2>🎓 ZEAL POLYTECHNIC, PUNE</h2>
-            <p>No-Dues and Student Clearance Automation System</p>
-        </div>
-        <a href="/">Logout</a>
-    </header>
+    <h3>System Statistics</h3>
 
-    <main class="dashboard-content">
+    <div class="dashboard-grid">
 
-        <h1>Admin Dashboard</h1>
-        <p class="welcome-text">
-            Manage student No-Dues applications.
-        </p>
-
-        <div class="dashboard-cards">
-
-            <div class="dash-card">
-                <h3>📋</h3>
-                <h2>Total Applications</h2>
-                <p>{{ applications|length }} applications received</p>
-            </div>
-
-            <div class="dash-card">
-                <h3>⏳</h3>
-                <h2>Pending Applications</h2>
-                <p>{{ pending }} applications waiting for approval</p>
-            </div>
-
-            <div class="dash-card">
-                <h3>✅</h3>
-                <h2>Approved Applications</h2>
-                <p>{{ approved }} applications approved</p>
-            </div>
-
+        <div class="card">
+            <h3>Total Students</h3>
+            <h2>{{ total_students }}</h2>
         </div>
 
-        <br>
-
-        <div class="dash-card">
-            <h2>Student Applications</h2>
-
-            {% if applications %}
-
-            <div style="overflow-x:auto;">
-            <table width="100%" cellpadding="12">
-                <tr style="background:#e0edff;">
-                    <th>Name</th>
-                    <th>Enrollment</th>
-                    <th>Department</th>
-                    <th>Year</th>
-                    <th>Status</th>
-                </tr>
-
-                {% for app in applications %}
-                <tr>
-                    <td>{{ app.name }}</td>
-                    <td>{{ app.enrollment }}</td>
-                    <td>{{ app.department }}</td>
-                    <td>{{ app.year }}</td>
-                    <td>{{ app.status }}</td>
-                </tr>
-                {% endfor %}
-
-            </table>
-            </div>
-
-            {% else %}
-
-            <p>No applications received yet.</p>
-
-            {% endif %}
+        <div class="card">
+            <h3>Active Staff</h3>
+            <h2>{{ active_staff }}</h2>
         </div>
 
-    </main>
+        <div class="card">
+            <h3>Total Subjects</h3>
+            <h2>{{ total_subjects }}</h2>
+        </div>
 
-    <footer>
-        © 2026 ZEAL POLYTECHNIC, PUNE
-    </footer>
+        <div class="card">
+            <h3>Total Applications</h3>
+            <h2>{{ total_applications }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Approved Applications</h3>
+            <h2>{{ approved_applications }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Pending Applications</h3>
+            <h2>{{ pending_applications }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Rejected Applications</h3>
+            <h2>{{ rejected_applications }}</h2>
+        </div>
+
+    </div>
+
+    <h3>Management</h3>
+
+    <div class="dashboard-grid">
+
+        <div class="card">
+            <h3>Student Management</h3>
+            <p>Manage student accounts and records.</p>
+            <a href="{{ url_for('admin_students') }}" class="btn-primary">Manage Students</a>
+        </div>
+
+        <div class="card">
+            <h3>Staff Management</h3>
+            <p>Add, edit and manage staff.</p>
+            <a href="{{ url_for('admin_teachers') }}" class="btn-primary">Manage Staff</a>
+        </div>
+
+        <div class="card">
+            <h3>Subject Management</h3>
+            <p>Manage subjects by department and semester.</p>
+            <a href="{{ url_for('admin_subjects') }}" class="btn-primary">Manage Subjects</a>
+        </div>
+
+        <div class="card">
+            <h3>Assign Subjects</h3>
+            <p>Assign subjects to teachers.</p>
+            <a href="{{ url_for('admin_assign_teacher') }}" class="btn-primary">Assign Subjects</a>
+        </div>
+
+        <div class="card">
+            <h3>All Applications</h3>
+            <p>View and filter student applications.</p>
+            <a href="{{ url_for('admin_applications') }}" class="btn-primary">View Applications</a>
+        </div>
+
+        <div class="card">
+            <h3>Archived Students</h3>
+            <p>View and restore archived student records.</p>
+            <a href="{{ url_for('archived_students') }}" class="btn-primary">Archived Records</a>
+        </div>
+
+    </div>
 
 </div>
 
-</body>
-</html>
+{% endblock %}

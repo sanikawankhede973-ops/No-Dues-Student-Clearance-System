@@ -1,84 +1,58 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Apply for No-Dues</title>
-    <link rel="stylesheet"
-    href="{{ url_for('static', filename='style.css') }}">
-</head>
+{% extends "base.html" %}
+{% block title %}Apply No-Dues | Zeal Polytechnic{% endblock %}
 
-<body>
+{% block content %}
 
-<div class="dashboard">
-
-    <header class="topbar">
-        <div>
-            <h2>🎓 ZEAL POLYTECHNIC, PUNE</h2>
-            <p>No-Dues and Student Clearance Automation System</p>
-        </div>
-        <a href="/">Logout</a>
-    </header>
-
-    <main class="dashboard-content">
-
+<div class="page-header">
+    <div>
         <h1>Apply for No-Dues</h1>
-        <p class="welcome-text">
-            Fill in your details to submit your clearance application.
-        </p>
-
-        <div class="dash-card">
-
-            <form method="POST" action="/apply">
-
-                <div class="input-group">
-                    <label>Student Name</label>
-                    <input type="text" name="student_name"
-                    placeholder="Enter your full name" required>
-                </div>
-
-                <div class="input-group">
-                    <label>Enrollment Number</label>
-                    <input type="text" name="enrollment"
-                    placeholder="Enter enrollment number" required>
-                </div>
-
-                <div class="input-group">
-                    <label>Department</label>
-                    <select name="department" required>
-                        <option value="">Select Department</option>
-                        <option>Computer Engineering</option>
-                        <option>Information Technology</option>
-                        <option>Electronics and Telecommunication</option>
-                        <option>Mechanical Engineering</option>
-                        <option>Civil Engineering</option>
-                    </select>
-                </div>
-
-                <div class="input-group">
-                    <label>Academic Year</label>
-                    <select name="year" required>
-                        <option value="">Select Year</option>
-                        <option>First Year</option>
-                        <option>Second Year</option>
-                        <option>Third Year</option>
-                    </select>
-                </div>
-
-                <div class="input-group">
-                    <label>Reason for No-Dues</label>
-                    <textarea name="reason"
-                    placeholder="Enter reason"
-                    rows="4" required></textarea>
-                </div>
-
-                <button type="submit">Submit Application</button>
-
-            </form>
-
-        </div>
-
-    </main>
-
+        <p class="subtitle">Start your student clearance process.</p>
+    </div>
 </div>
 
-</body>
-</html>
+<div class="form-card">
+    <h2>Application Details</h2>
+
+    <div class="student-details">
+        <p><strong>Student Name:</strong> {{ user.name }}</p>
+        <p><strong>Enrollment Number:</strong> {{ user.enrollment }}</p>
+        <p><strong>Department:</strong> {{ user.department }}</p>
+        <p><strong>Semester:</strong> {{ user.semester }}</p>
+        <p><strong>Division:</strong> {{ user.division }}</p>
+    </div>
+
+    <div class="notice-box">
+        <strong>Important:</strong>
+        After applying, your subject-wise Assignment, Journal and Practical
+        clearances will be checked by assigned teachers. Accounts and
+        Laboratory approvals are also required. HOD approval will be available
+        after all required clearances are approved.
+    </div>
+
+    <form method="POST" action="{{ url_for('apply') }}">
+        <div class="form-group">
+            <label>Declaration</label>
+            <p>
+                I confirm that the information provided above is correct
+                and I request the college to process my No-Dues clearance.
+            </p>
+        </div>
+
+        <div class="form-group checkbox-group">
+            <label>
+                <input type="checkbox" name="confirm" value="yes" required>
+                I agree and confirm the above details.
+            </label>
+        </div>
+
+        <button type="submit" class="btn-primary">
+            Submit No-Dues Application
+        </button>
+    </form>
+
+    <div class="auth-footer">
+        <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+    </div>
+</div>
+
+{% endblock %}

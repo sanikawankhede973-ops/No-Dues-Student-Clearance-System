@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container">
+    <div class="card">
+        <h2>Admin Profile</h2>
+
+        <form method="POST">
+
+            <label>Full Name</label>
+            <input type="text" name="name"
+                   value="{{ admin.name }}" required>
+
+            <label>Username</label>
+            <input type="text" name="username"
+                   value="{{ admin.username }}" required>
+
+            <label>Role</label>
+            <input type="text" value="Administrator" readonly>
+
+            <hr>
+
+            <h3>Change Password</h3>
+            <label>New Password</label>
+            <input type="password" name="password"
+                   minlength="8"
+                   placeholder="Enter new password">
+
+            <button type="submit" class="btn-primary">
+                Update Profile
+            </button>
+
+        </form>
+    </div>
+</div>
+
+{% endblock %}
