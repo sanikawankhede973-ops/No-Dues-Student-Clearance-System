@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% block title %}Student Applications | Zeal Polytechnic{% endblock %}
 {% block content %}
 
 <div class="container">
@@ -72,6 +73,7 @@
                         <th>Division</th>
                         <th>Applied Date</th>
                         <th>Status</th>
+                        <th>Action</th>
                     </tr>
                 </thead>
 
@@ -83,8 +85,21 @@
                         <td>{{ app.student.department }}</td>
                         <td>{{ app.student.semester }}</td>
                         <td>{{ app.student.division }}</td>
-                        <td>{{ app.applied_at.strftime('%d-%m-%Y') }}</td>
+                        <td>
+                            {{ app.applied_at.strftime('%d-%m-%Y') if app.applied_at else '-' }}
+                        </td>
                         <td>{{ app.status }}</td>
+
+                        <td>
+                            <form method="POST"
+                                  action="{{ url_for('delete_application', application_id=app.id) }}"
+                                  onsubmit="return confirm('Are you sure you want to permanently delete this application and its clearance records?');">
+
+                                <button type="submit" class="btn-danger">
+                                    Delete
+                                </button>
+                            </form>
+                        </td>
                     </tr>
                 {% endfor %}
                 </tbody>

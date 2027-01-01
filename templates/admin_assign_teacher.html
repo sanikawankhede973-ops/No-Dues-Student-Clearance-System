@@ -7,7 +7,7 @@
     <div>
         <h1>Assign Subjects to Teachers</h1>
         <p class="subtitle">
-            Assign subjects according to department, semester and division.
+            Assign or remove subjects according to department, semester and division.
         </p>
     </div>
 </div>
@@ -15,6 +15,7 @@
 <div class="dashboard-card section-card">
     <h2>New Teacher Assignment</h2>
 
+    {% if teachers and subjects %}
     <form method="POST" action="{{ url_for('admin_assign_teacher') }}">
 
         <div class="form-group">
@@ -48,6 +49,12 @@
             Assign Subject
         </button>
     </form>
+    {% else %}
+    <div class="empty-state">
+        <h3>Teacher or Subject Not Available</h3>
+        <p>Please add an active teacher and subject before creating an assignment.</p>
+    </div>
+    {% endif %}
 </div>
 
 <div class="dashboard-card section-card">
@@ -65,19 +72,61 @@
                     <th>Department</th>
                     <th>Semester</th>
                     <th>Division</th>
+                    <th>Action</th>
                 </tr>
             </thead>
 
             <tbody>
                 {% for assignment in assignments %}
                 <tr>
-                    <td>{{ assignment.teacher.name }}</td>
-                    <td>{{ assignment.teacher.username }}</td>
-                    <td>{{ assignment.subject.name }}</td>
-                    <td>{{ assignment.subject.code }}</td>
+                    <td>
+                        {% if assignment.teacher %}
+                            {{ assignment.teacher.name }}
+                        {% else %}
+                            Unavailable
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if assignment.teacher %}
+                            {{ assignment.teacher.username }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if assignment.subject %}
+                            {{ assignment.subject.name }}
+                        {% else %}
+                            Unavailable
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if assignment.subject %}
+                            {{ assignment.subject.code }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+
                     <td>{{ assignment.department }}</td>
                     <td>{{ assignment.semester }}</td>
                     <td>{{ assignment.division }}</td>
+
+                    <td>
+                        <form method="POST"
+                              action="{{ url_for('delete_teacher_assignment', assignment_id=assignment.id) }}"
+                              onsubmit="return confirm('Are you sure you want to remove this teacher assignment?');">
+
+                            <button type="submit"
+                                    class="btn-small"
+                                    style="background:#dc3545; color:white;">
+                                Remove
+                            </button>
+                        </form>
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>

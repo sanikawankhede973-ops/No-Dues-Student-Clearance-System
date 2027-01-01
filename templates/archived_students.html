@@ -7,7 +7,7 @@
     <div>
         <h1>Archived Student Records</h1>
         <p class="subtitle">
-            View and restore pass-out or archived student accounts.
+            View, restore or permanently delete pass-out and archived student accounts.
         </p>
     </div>
 </div>
@@ -44,14 +44,29 @@
                     <td>{{ student.username }}</td>
 
                     <td>
-                        <form method="POST"
-                              action="{{ url_for('restore_student', student_id=student.id) }}"
-                              onsubmit="return confirm('Restore this student account?');">
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
 
-                            <button type="submit" class="btn-small">
-                                Restore
-                            </button>
-                        </form>
+                            <form method="POST"
+                                  action="{{ url_for('restore_student', student_id=student.id) }}"
+                                  onsubmit="return confirm('Restore this student account?');">
+
+                                <button type="submit" class="btn-small">
+                                    Restore
+                                </button>
+                            </form>
+
+                            <form method="POST"
+                                  action="{{ url_for('permanent_delete_student', student_id=student.id) }}"
+                                  onsubmit="return confirm('Are you sure? This will permanently delete this student and all their application and clearance history. This action cannot be undone.');">
+
+                                <button type="submit"
+                                        class="btn-small"
+                                        style="background:#dc3545; color:white;">
+                                    Delete Permanently
+                                </button>
+                            </form>
+
+                        </div>
                     </td>
                 </tr>
                 {% endfor %}

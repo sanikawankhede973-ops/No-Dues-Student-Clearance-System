@@ -211,8 +211,18 @@ def initialize_database():
             admin.set_password(admin_password)
             db.session.add(admin)
             db.session.commit()
+            reset_password = os.environ.get("ADMIN_RESET_PASSWORD")
 
+        if reset_password:
+            admin = User.query.filter_by(
+                username="admin",
+                role="admin"
+            ).first()
 
+            if admin:
+                admin.set_password(reset_password)
+                db.session.commit()
+                print("Admin password reset successfully.")
 
 def current_user():
     user_id = session.get("user_id")
@@ -950,6 +960,35 @@ def admin_applications():
         selected_semester=semester,
         selected_status=status
     )
+@app.route("/admin/application/delete/<int:application_id>", methods=["POST"])
+@login_required
+@role_required("admin")
+def delete_application(application_id):
+
+    application = db.session.get(Application, application_id)
+
+    if not application:
+        flash("Application not found.", "error")
+        return redirect(url_for("admin_applications"))
+
+    # Delete related subject clearances
+    SubjectClearance.query.filter_by(
+        application_id=application.id
+    ).delete(synchronize_session=False)
+
+    # Delete related department approvals
+    DepartmentApproval.query.filter_by(
+        application_id=application.id
+    ).delete(synchronize_session=False)
+
+    # Delete application
+    db.session.delete(application)
+    db.session.commit()
+
+    flash("Application deleted successfully.", "success")
+
+    return redirect(url_for("admin_applications"))
+    
 @app.route("/admin/teachers")
 @login_required
 @role_required("admin")
@@ -1349,6 +1388,42 @@ def restore_student(student_id):
     flash("Student restored successfully.", "success")
     return redirect(url_for("archived_students"))
 
+@app.route(
+    "/admin/student/permanent-delete/<int:student_id>",
+    methods=["POST"]
+)
+@login_required
+@role_required("admin")
+def permanent_delete_student(student_id):
+
+    student = db.session.get(User, student_id)
+
+    if not student or student.role != "student" or not student.archived:
+        flash("Archived student not found.", "error")
+        return redirect(url_for("archived_students"))
+
+    applications = Application.query.filter_by(
+        student_id=student.id
+    ).all()
+
+    for application in applications:
+
+        SubjectClearance.query.filter_by(
+            application_id=application.id
+        ).delete(synchronize_session=False)
+
+        DepartmentApproval.query.filter_by(
+            application_id=application.id
+        ).delete(synchronize_session=False)
+
+        db.session.delete(application)
+
+    db.session.delete(student)
+    db.session.commit()
+
+    flash("Archived student permanently deleted.", "success")
+    return redirect(url_for("archived_students"))
+
 
 
 @app.route("/admin/subjects", methods=["GET", "POST"])
@@ -1416,7 +1491,49 @@ def admin_subjects():
         divisions=DIVISIONS
     )
 
+@app.route("/admin/subject/delete/<int:subject_id>", methods=["POST"])
+@login_required
+@role_required("admin")
+def delete_subject(subject_id):
 
+    subject = db.session.get(Subject, subject_id)
+
+    if not subject:
+        flash("Subject not found.", "error")
+        return redirect(url_for("admin_subjects"))
+
+    # Check whether this subject has application history
+    clearance_exists = SubjectClearance.query.filter_by(
+        subject_id=subject.id
+    ).first()
+
+    if clearance_exists:
+        # Preserve old application records
+        subject.active = False
+
+        # Remove current teacher assignments
+        TeacherAssignment.query.filter_by(
+            subject_id=subject.id
+        ).delete(synchronize_session=False)
+
+        db.session.commit()
+
+        flash(
+            "Subject deactivated because clearance history exists.",
+            "success"
+        )
+    else:
+        # No history, so permanently delete
+        TeacherAssignment.query.filter_by(
+            subject_id=subject.id
+        ).delete(synchronize_session=False)
+
+        db.session.delete(subject)
+        db.session.commit()
+
+        flash("Subject deleted successfully.", "success")
+
+    return redirect(url_for("admin_subjects"))
 
 @app.route("/admin/assign-teacher", methods=["GET", "POST"])
 @login_required
@@ -1507,7 +1624,25 @@ def admin_assign_teacher():
         assignments=assignments
     )
 
+@app.route(
+    "/admin/assignment/delete/<int:assignment_id>",
+    methods=["POST"]
+)
+@login_required
+@role_required("admin")
+def delete_teacher_assignment(assignment_id):
 
+    assignment = db.session.get(TeacherAssignment, assignment_id)
+
+    if not assignment:
+        flash("Teacher assignment not found.", "error")
+        return redirect(url_for("admin_assign_teacher"))
+
+    db.session.delete(assignment)
+    db.session.commit()
+
+    flash("Teacher assignment removed successfully.", "success")
+    return redirect(url_for("admin_assign_teacher"))
 
 @app.errorhandler(404)
 def page_not_found(error):

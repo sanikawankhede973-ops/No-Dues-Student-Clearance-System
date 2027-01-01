@@ -17,14 +17,12 @@
 
         <div class="form-group">
             <label>Subject Name</label>
-            <input type="text" name="name"
-                   placeholder="Enter subject name" required>
+            <input type="text" name="name" placeholder="Enter subject name" required>
         </div>
 
         <div class="form-group">
             <label>Subject Code</label>
-            <input type="text" name="code"
-                   placeholder="Enter subject code" required>
+            <input type="text" name="code" placeholder="Enter subject code" required>
         </div>
 
         <div class="form-group">
@@ -57,9 +55,7 @@
             </select>
         </div>
 
-        <button type="submit" class="btn-primary">
-            Add Subject
-        </button>
+        <button type="submit" class="btn-primary">Add Subject</button>
     </form>
 </div>
 
@@ -77,6 +73,7 @@
                     <th>Semester</th>
                     <th>Division</th>
                     <th>Status</th>
+                    <th>Action</th>
                 </tr>
             </thead>
 
@@ -88,6 +85,7 @@
                     <td>{{ subject.department }}</td>
                     <td>{{ subject.semester }}</td>
                     <td>{{ subject.division }}</td>
+
                     <td>
                         {% if subject.active %}
                             <span class="success-text">Active</span>
@@ -95,11 +93,23 @@
                             <span class="danger-text">Inactive</span>
                         {% endif %}
                     </td>
+
+                    <td>
+                        <form method="POST"
+                              action="{{ url_for('delete_subject', subject_id=subject.id) }}"
+                              onsubmit="return confirm('Are you sure you want to delete this subject?');">
+
+                            <button type="submit" class="btn-danger">
+                                Delete
+                            </button>
+                        </form>
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
+
     {% else %}
         <div class="empty-state">
             <h3>No Subjects Added</h3>
