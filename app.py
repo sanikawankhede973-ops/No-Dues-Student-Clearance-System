@@ -195,10 +195,14 @@ def initialize_database():
             ))
             db.session.commit()
 
+    # Create default admin if it does not exist
     admin_password = os.environ.get("ADMIN_PASSWORD")
 
     if admin_password:
-        admin = User.query.filter_by(username="admin").first()
+        admin = User.query.filter_by(
+            username="admin",
+            role="admin"
+        ).first()
 
         if not admin:
             admin = User(
@@ -208,22 +212,26 @@ def initialize_database():
                 active=True,
                 archived=False
             )
+
             admin.set_password(admin_password)
             db.session.add(admin)
             db.session.commit()
-            reset_password = os.environ.get("ADMIN_RESET_PASSWORD")
 
-        if reset_password:
-            admin = User.query.filter_by(
-                username="admin",
-                role="admin"
-            ).first()
+    # Reset existing admin password when environment variable is set
+    reset_password = os.environ.get("ADMIN_RESET_PASSWORD")
 
-            if admin:
-                admin.set_password(reset_password)
-                db.session.commit()
-                print("Admin password reset successfully.")
+    if reset_password:
+        admin = User.query.filter_by(
+            username="admin",
+            role="admin"
+        ).first()
 
+        if admin:
+            admin.set_password(reset_password)
+            db.session.commit()
+            print("Admin password reset successfully.")
+        else:
+            print("Admin account not found. Set ADMIN_PASSWORD first.")
 def current_user():
     user_id = session.get("user_id")
 
